@@ -6,6 +6,8 @@
 #include "src/tiles/runtime/compact_sensor_layout.h"
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
+#include "src/tiles/runtime/tile_action_confirm.h"
 #include "src/tiles/runtime/tile_icon_disc.h"
 #include "src/tiles/runtime/tile_icon_source.h"
 #include "src/tiles/runtime/level_bar.h"
@@ -451,7 +453,19 @@ void bar_event_cb(lv_event_t* e) {
     return;
   }
   if (view->bar_kind == static_cast<uint8_t>(Bar::Toggle)) {
-    if (code == LV_EVENT_CLICKED) toggle_switch_tile(data);
+    if (code == LV_EVENT_CLICKED) {
+      const Tile* tile = tile_renderer_get_tile_config(data->grid_type, data->index);
+      const SwitchState current = get_switch_state(data->grid_type, data->index);
+      const TileConfirmAction action = current.is_on ? TileConfirmAction::SwitchOff
+                                                     : TileConfirmAction::SwitchOn;
+      if (tile) {
+        tile_action_confirm(*tile, action, [](void* raw) {
+          toggle_switch_tile(static_cast<SwitchEventData*>(raw));
+        }, data);
+      } else {
+        toggle_switch_tile(data);
+      }
+    }
     return;
   }
   if (view->bar_kind != static_cast<uint8_t>(Bar::Dimmer)) return;
@@ -735,7 +749,7 @@ lv_obj_t* render_switch_tile(lv_obj_t* parent, int col, int row, const Tile& til
     // Icon button: icon and title centered on two lines like a Folder
     // (tile_icon_disc::icon_title_offsets), or the icon alone.
     const tile_icon_disc::IconTitleOffsets offsets =
-        tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_layout::header_title_font());
+        tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_text_size::title_font(tile));
     if (icon_lbl) {
       if (has_title) {
         lv_obj_align(icon_lbl, LV_ALIGN_CENTER, 0, offsets.icon);
@@ -746,7 +760,7 @@ lv_obj_t* render_switch_tile(lv_obj_t* parent, int col, int row, const Tile& til
     if (has_title) {
       title_lbl = lv_label_create(container);
       if (title_lbl) {
-        set_label_style(title_lbl, lv_color_hex(ui_theme::text()), tile_layout::header_title_font());
+        set_label_style(title_lbl, lv_color_hex(ui_theme::text()), tile_text_size::title_font(tile));
         hometiles_title::tile(title_lbl, tile.title.c_str(), false);
         if (icon_lbl) {
           lv_obj_align(title_lbl, LV_ALIGN_CENTER, 0, offsets.title);
@@ -831,7 +845,18 @@ lv_obj_t* render_switch_tile(lv_obj_t* parent, int col, int row, const Tile& til
           lv_event_code_t code = lv_event_get_code(e);
           if (code != LV_EVENT_SHORT_CLICKED && code != LV_EVENT_LONG_PRESSED) return;
           SwitchEventData* data = static_cast<SwitchEventData*>(lv_event_get_user_data(e));
-          toggle_switch_tile(data);
+          if (!data) return;
+          const Tile* tile = tile_renderer_get_tile_config(data->grid_type, data->index);
+          const SwitchState current = get_switch_state(data->grid_type, data->index);
+          const TileConfirmAction action = current.is_on ? TileConfirmAction::SwitchOff
+                                                         : TileConfirmAction::SwitchOn;
+          if (tile) {
+            tile_action_confirm(*tile, action, [](void* raw) {
+              toggle_switch_tile(static_cast<SwitchEventData*>(raw));
+            }, data);
+          } else {
+            toggle_switch_tile(data);
+          }
         },
         toggle_event,
         event_data);

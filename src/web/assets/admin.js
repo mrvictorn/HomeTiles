@@ -5607,6 +5607,7 @@ async function saveGestureEdge(select) {
       span_w: document.getElementById(prefix + '_tile_span_w')?.value || '1',
       span_h: document.getElementById(prefix + '_tile_span_h')?.value || '1'
     };
+    if (typeof collectTileOptionFields === 'function') Object.assign(snapshot, collectTileOptionFields(tab));
     Object.assign(snapshot, collectTypeFieldValues(tab));
     return snapshot;
   }
@@ -5627,7 +5628,7 @@ async function saveGestureEdge(select) {
     // data, its entity and options returned with the next tile in the slot.
     const tile = Number(snapshot?.type) === 0 ? {} : Object.assign({}, prev);
     const layout = normalizeSnapshotLayout(snapshot, index, tab);
-    const numericFields = ['type', 'sensor_decimals', 'sensor_value_font', 'sensor_display_mode', 'sensor_gauge_min', 'sensor_gauge_max', 'switch_style', 'bar_orientation', 'navigate_target', 'popup_open_mode', 'key_code', 'key_modifier', 'background_opacity', 'icon_disc', 'icon_glow'];
+    const numericFields = ['type', 'sensor_decimals', 'sensor_value_font', 'sensor_display_mode', 'sensor_gauge_min', 'sensor_gauge_max', 'switch_style', 'bar_orientation', 'navigate_target', 'popup_open_mode', 'key_code', 'key_modifier', 'background_opacity', 'icon_disc', 'icon_glow', 'require_confirm', 'text_size'];
 
     tile.type = clampInt(snapshot?.type, 0, 255, Number(prev.type) || 0);
     tile.title = snapshot?.title || '';
@@ -7237,6 +7238,87 @@ async function saveGestureEdge(select) {
 
   document.addEventListener('pointerup', endIconColorDrag);
   document.addEventListener('pointercancel', endIconColorDrag);
+  const CONFIRM_TILE_TYPES = ['2', '5', '24', '26', '30'];
+
+  function tileTypeCanRequireConfirm(typeValue) {
+    return CONFIRM_TILE_TYPES.includes(String(typeValue || '0'));
+  }
+
+  function syncTileOptionFields(tab) {
+    const typeValue = document.getElementById(tab + '_tile_type')?.value || '0';
+    const confirmRow = document.getElementById(tab + '_tile_require_confirm_row');
+    const textRow = document.getElementById(tab + '_tile_confirm_text_row');
+    const allowed = tileTypeCanRequireConfirm(typeValue);
+    confirmRow?.classList.toggle('hidden', !allowed);
+    const checked = !!document.getElementById(tab + '_tile_require_confirm')?.checked;
+    textRow?.classList.toggle('hidden', !allowed || !checked);
+  }
+
+  function loadTileOptionFields(tab, data) {
+    const sizeEl = document.getElementById(tab + '_tile_text_size');
+    if (sizeEl) {
+      const size = Number(data?.text_size);
+      sizeEl.value = size === 1 || size === 2 ? String(size) : '0';
+    }
+    const confirmEl = document.getElementById(tab + '_tile_require_confirm');
+    if (confirmEl) confirmEl.checked = String(data?.require_confirm || '0') === '1' || data?.require_confirm === true;
+    const textEl = document.getElementById(tab + '_tile_confirm_text');
+    if (textEl) textEl.value = data?.confirm_text || '';
+    syncTileOptionFields(tab);
+  }
+
+  function collectTileOptionFields(tab) {
+    const typeValue = document.getElementById(tab + '_tile_type')?.value || '0';
+    const size = document.getElementById(tab + '_tile_text_size')?.value || '0';
+    const confirm = tileTypeCanRequireConfirm(typeValue) &&
+      !!document.getElementById(tab + '_tile_require_confirm')?.checked;
+    return {
+      text_size: size === '1' || size === '2' ? size : '0',
+      require_confirm: confirm ? '1' : '0',
+      confirm_text: confirm ? (document.getElementById(tab + '_tile_confirm_text')?.value || '') : ''
+    };
+  }
+
+  function effectiveTileTextSize(tile) {
+    const chosen = Number(tile?.text_size);
+    if (chosen === 1 || chosen === 2) return chosen;
+    const globalSize = Number(globalThis.HOMETILES_TILE_TEXT_SIZE || 0);
+    return globalSize === 1 || globalSize === 2 ? globalSize : 0;
+  }
+
+  function applyTileTextSizePreview(tileElem, tile) {
+    if (!tileElem) return;
+    const half = Number(tile?.span_h) === 0.5;
+    let size = effectiveTileTextSize(tile);
+    if (half && size > 1) size = 1;
+    tileElem.dataset.textSize = String(size);
+  }
+
+  async function saveTileTextSize(size) {
+    const wanted = Number(size) === 1 || Number(size) === 2 ? Number(size) : 0;
+    const previous = Number(globalThis.HOMETILES_TILE_TEXT_SIZE || 0);
+    const show = value => {
+      globalThis.HOMETILES_TILE_TEXT_SIZE = value;
+      document.querySelectorAll('.global-tile-text-size button').forEach(button => {
+        button.classList.toggle('active', Number(button.dataset.tileTextSize) === value);
+      });
+      document.querySelectorAll('.tile-grid .tile').forEach(tile => {
+        applyTileTextSizePreview(tile, { text_size: tile.dataset.tileTextSize || 0, span_h: tile.dataset.spanH });
+      });
+    };
+    show(wanted);
+    try {
+      const response = await fetch('/api/display/tile-text-size', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'size=' + wanted
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+    } catch (error) {
+      show(previous);
+      showNotification(t('networkErrorSave'), false);
+    }
+  }
 
   function getTileResizeHandlesHtml(typeValue) {
     if (String(typeValue || '0') === '0') return '';
@@ -8580,6 +8662,7 @@ async function saveGestureEdge(select) {
       span_w: document.getElementById(prefix + '_tile_span_w')?.value || '1',
       span_h: document.getElementById(prefix + '_tile_span_h')?.value || '1'
     };
+    if (typeof collectTileOptionFields === 'function') Object.assign(d, collectTileOptionFields(tab));
     if (currentTileIndex === HIDDEN_SETTINGS_TILE_INDEX) d.type = '7';
     Object.assign(d, collectTypeFieldValues(tab));
     d._dirty = true;
@@ -8608,6 +8691,7 @@ async function saveGestureEdge(select) {
     const spanHEl = document.getElementById(prefix + '_tile_span_h');
     if (spanHEl) spanHEl.value = d.span_h || '1';
     syncTileSizePolicy(tab);
+    if (typeof loadTileOptionFields === 'function') loadTileOptionFields(tab, d);
     const meta = getTileTypeMeta(d.type || '0');
     callTypeHandler(meta, 'load', prefix, d);
     syncIconDiscFields(prefix);
@@ -8640,6 +8724,7 @@ async function saveGestureEdge(select) {
       span_w: document.getElementById(prefix + '_tile_span_w')?.value || '1',
       span_h: document.getElementById(prefix + '_tile_span_h')?.value || '1'
     };
+    if (typeof collectTileOptionFields === 'function') Object.assign(data, collectTileOptionFields(tab));
     Object.assign(data, collectTypeFieldValues(tab));
     return data;
   }
@@ -8663,6 +8748,7 @@ async function saveGestureEdge(select) {
     const spanHEl = document.getElementById(prefix + '_tile_span_h');
     if (spanHEl) spanHEl.value = data.span_h || '1';
     syncTileSizePolicy(tab);
+    if (typeof loadTileOptionFields === 'function') loadTileOptionFields(tab, data);
     const meta = getTileTypeMeta(typeValue);
     callTypeHandler(meta, 'load', prefix, data);
     syncIconDiscFields(prefix);
@@ -8961,6 +9047,16 @@ async function saveGestureEdge(select) {
     const clockDateFormatSelect = document.getElementById(prefix + '_clock_date_format');
     const settingsPanel = document.getElementById(prefix + 'Settings');
 
+    bindLive(document.getElementById(prefix + '_tile_text_size'), 'change', 'tileTextSize', () => {
+      updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
+    });
+    bindLive(document.getElementById(prefix + '_tile_require_confirm'), 'change', 'tileRequireConfirm', () => {
+      if (typeof syncTileOptionFields === 'function') syncTileOptionFields(tab);
+      updateDraft(tab); scheduleAutoSave(tab);
+    });
+    bindLive(document.getElementById(prefix + '_tile_confirm_text'), 'input', 'tileConfirmText', () => {
+      updateDraft(tab); scheduleAutoSave(tab);
+    });
     bindLive(titleInput, 'input', 'tileTitle', () => {
       const normalized = normalizeTileTitle(titleInput.value);
       if (normalized !== titleInput.value) titleInput.value = normalized;
@@ -9631,6 +9727,12 @@ async function saveGestureEdge(select) {
       if (wasActive) tileElem.classList.add('active');
       updateLayoutFromInputs(tab);
     applyCompactSensorPreview(tileElem, type, sensorLookLayout(), previewDisplayMode, sensorValueFont);
+    if (typeof applyTileTextSizePreview === 'function') {
+      applyTileTextSizePreview(tileElem, {
+        text_size: document.getElementById(prefix + '_tile_text_size')?.value || '0',
+        span_h: tileSpan('span_h')
+      });
+    }
       return;
     }
 
@@ -9884,6 +9986,12 @@ async function saveGestureEdge(select) {
     if (type === '5') updateSwitchValuePreview(tab);
     updateLayoutFromInputs(tab);
     applyCompactSensorPreview(tileElem, type, sensorLookLayout(), previewDisplayMode, sensorValueFont);
+    if (typeof applyTileTextSizePreview === 'function') {
+      applyTileTextSizePreview(tileElem, {
+        text_size: document.getElementById(prefix + '_tile_text_size')?.value || '0',
+        span_h: tileSpan('span_h')
+      });
+    }
     // The analog and the wall clock place their face once the tile has its
     // size and classes again (updateLayoutFromInputs, applyCompactSensorPreview):
     // before them the tile measured 1 x 1 in the middle of its rebuild, and the
@@ -9965,6 +10073,7 @@ async function saveGestureEdge(select) {
         }
         const meta = colorMeta;
         callTypeHandler(meta, 'load', prefix, data);
+        if (typeof loadTileOptionFields === 'function') loadTileOptionFields(tab, data);
         syncIconDiscFields(prefix);
         refreshEntityOptionLists(prefix);
         syncGaugeUi(tab);
@@ -10059,6 +10168,7 @@ async function saveGestureEdge(select) {
       const fieldsEl = document.getElementById(prefix + '_' + meta.fields + '_fields');
       if (fieldsEl) fieldsEl.classList.add('show');
     }
+    if (typeof syncTileOptionFields === 'function') syncTileOptionFields(tab);
     if (meta.onSelect) {
       callTypeHandler(meta, 'onSelect', tab);
     }
@@ -11491,6 +11601,11 @@ async function saveGestureEdge(select) {
     // Per-tile icon colors (Sensor family, Binary sensor, Energy); older
     // exports without the field import without icon colors.
     if (typeof tile.icon_colors === 'string') fd.append('icon_colors', tile.icon_colors);
+    if (tile.require_confirm !== undefined && tile.require_confirm !== null) {
+      fd.append('require_confirm', ['1', 'true', 'on'].includes(String(tile.require_confirm)) ? '1' : '0');
+    }
+    if (typeof tile.confirm_text === 'string') fd.append('confirm_text', tile.confirm_text);
+    if (tile.text_size !== undefined && tile.text_size !== null) fd.append('text_size', tile.text_size);
 
     if ([21, 22, 23].includes(safeType)) fd.append('sensor_value_font', tile.sensor_value_font ?? 2);
     if (safeType === 1) {
@@ -12851,6 +12966,9 @@ async function saveGestureEdge(select) {
         if (el.dataset.neutralIdle === '1' && el.dataset.surface !== 'jewel') setTileTintBackground(el, '#FFFFFF', 0, true);
       }
       applyIconDiscTint(el);
+      el.dataset.tileTextSize = String(tile.text_size || 0);
+      el.dataset.spanH = String(tile.span_h || 1);
+      if (typeof applyTileTextSizePreview === 'function') applyTileTextSizePreview(el, tile);
       if (previewKind === 'camera') {
         applyCameraPicturePreview(el, cameraPictureOptionsOf(tile), Number(tile.span_h) === 0.5, tile);
       }

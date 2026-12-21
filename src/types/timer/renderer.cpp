@@ -14,6 +14,8 @@
 #include "src/tiles/runtime/tile_icon_disc.h"
 #include "src/tiles/runtime/tile_icon_source.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
+#include "src/tiles/runtime/tile_action_confirm.h"
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/types/climate/layout.h"
 #include "src/types/timer/timer_preset.h"
@@ -45,6 +47,8 @@ struct View {
   uint32_t preset_s = 0;
   // The name its timer starts with and is found by (timer_preset::name_of).
   char name[voice_timer::kMaxNameBytes + 1] = {};
+  bool require_confirm = false;
+  String confirm_text;
   // The play glyph's UTF-8 text, kept for the draw tasks.
   char play[8] = {};
   // Its running timer: the soonest one with the tile's name.
@@ -157,9 +161,20 @@ void on_preset(lv_event_t* event) {
     open_status_card(false);
     return;
   }
-  if (!voice_timers::requestStart(view->preset_s, view->name[0] ? view->name : nullptr)) {
-    Serial.printf("%s Start of %lu s not sent (no Bridge)\n", kLogPrefix, static_cast<unsigned long>(view->preset_s));
-  }
+  auto start = [](void* raw) {
+    View* target = static_cast<View*>(raw);
+    if (!target) return;
+    if (!voice_timers::requestStart(target->preset_s, target->name[0] ? target->name : nullptr)) {
+      Serial.printf("%s Start of %lu s not sent (no Bridge)\n", kLogPrefix,
+                    static_cast<unsigned long>(target->preset_s));
+    }
+  };
+  Tile tile;
+  tile.type = TILE_TIMER;
+  tile.title = view->name;
+  tile.require_confirm = view->require_confirm;
+  tile.confirm_text = view->confirm_text;
+  tile_action_confirm(tile, TileConfirmAction::Start, start, view);
 }
 
 void draw_text(lv_layer_t* layer, const lv_area_t& box, const char* text, const lv_font_t* font, lv_color_t color) {
@@ -327,14 +342,14 @@ lv_obj_t* render_link(lv_obj_t* parent, int col, int row, const Tile& tile) {
   const char* title = tile.title.length() ? tile.title.c_str() : tr().timer_default_name;
   // The Folder tile's layout: the icon circle over the name, both centered.
   const tile_icon_disc::IconTitleOffsets offsets =
-      tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_layout::header_title_font());
+      tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_text_size::title_font(tile));
   if (icon) {
     lv_obj_align(icon, LV_ALIGN_CENTER, 0, offsets.icon);
     tile_icon_disc::add_round(card, icon);
   }
   lv_obj_t* label = lv_label_create(card);
   if (label) {
-    set_label_style(label, lv_color_hex(ui_theme::text()), tile_layout::header_title_font());
+    set_label_style(label, lv_color_hex(ui_theme::text()), tile_text_size::title_font(tile));
     hometiles_title::tile(label, title, false);
     if (icon) lv_obj_align(label, LV_ALIGN_CENTER, 0, offsets.title);
     else lv_obj_center(label);
@@ -353,6 +368,8 @@ lv_obj_t* render_preset(lv_obj_t* parent, int col, int row, const Tile& tile, ui
   View* view = new View();
   view->card = card;
   view->preset_s = preset_s;
+  view->require_confirm = tile.require_confirm;
+  view->confirm_text = tile.confirm_text;
   timer_preset::name_of(tile.title.length() ? tile.title.c_str() : tr().timer_default_name, view->name,
                         sizeof(view->name));
   const String play = getMdiChar("play");

@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {cppFunctionDefinitions} from '../../lib/cpp-source.mjs';
 import {lvglHost} from '../../lib/lvgl-host.mjs';
 import {valueUnitSource} from '../../lib/value-unit-source.mjs';
+import {confirmPopupHost} from '../../lib/confirm-popup-host.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/\r\n/g,'\n');
@@ -57,6 +58,7 @@ ${withoutIncludes(read('src/tiles/icons/mdi_bar_icons.h'))}
 ${withoutIncludes(read('src/ui/shared/icon_lock_mark.h'))}
 // No head card over the popup here (card_cover.h).
 namespace card_cover { inline bool take_card_area(lv_area_t*) { return false; } }
+${confirmPopupHost()}
 ${withoutIncludes(read('src/ui/popups/popup_shell.cpp'))}
 struct Popup{lv_obj_t*owner,*body,*title,*icon,*close,*content;bool allow_close=true,back=false;int closed=0;};
 Popup make(){

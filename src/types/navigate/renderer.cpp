@@ -3,6 +3,7 @@
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/ui/shared/tone_color.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
 #include "src/tiles/runtime/tile_icon_disc.h"
 #include "src/tiles/runtime/compact_sensor_layout.h"
 #include "src/tiles/runtime/tile_icon_source.h"
@@ -104,7 +105,7 @@ lv_obj_t* render_navigate_tile(lv_obj_t* parent, int col, int row, const Tile& t
   // icon in the concentric corner disc and the title, if any, beside it.
   const bool compact = tile_geometry::compact_icon_title(tile.type, tile.span_w, tile.span_h);
   const tile_icon_disc::IconTitleOffsets offsets =
-      tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_layout::header_title_font());
+      tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_text_size::title_font(tile));
 
   if (has_icon) {
     icon_lbl = lv_label_create(btn);
@@ -131,7 +132,7 @@ lv_obj_t* render_navigate_tile(lv_obj_t* parent, int col, int row, const Tile& t
     lv_obj_t* l = lv_label_create(btn);
     title_lbl = l;
     if (l) {
-      set_label_style(l, lv_color_hex(ui_theme::text()), tile_layout::header_title_font());
+      set_label_style(l, lv_color_hex(ui_theme::text()), tile_text_size::title_font(tile));
       hometiles_title::tile(l, tile.title.c_str(), false);
 
       // Position below the icon, or center when there is no icon.

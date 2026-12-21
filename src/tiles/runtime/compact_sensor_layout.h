@@ -4,6 +4,7 @@
 
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
 #include "src/tiles/runtime/tile_icon_disc.h"
 #include "src/ui/shared/ui_surface_style.h"
 
@@ -88,10 +89,61 @@ inline void apply_content(lv_obj_t* card, lv_obj_t* icon, lv_obj_t* title, lv_ob
   text(title, title_font(), text_y);
   text(value, value_font(value_choice), text_y + title_font()->line_height + text_gap());
 }
+// Next smaller bundled UI font, or `font` when it is already the smallest.
+inline const lv_font_t* smaller_ui_font(const lv_font_t* font) {
+  static const lv_font_t* const kFonts[] = {
+      &ui_font_40, &ui_font_32, &ui_font_28, &ui_font_24, &ui_font_20, &ui_font_16,
+#if defined(DEVICE_LAYOUT_480X480)
+      &ui_font_14, &ui_font_12,
+#endif
+  };
+  for (size_t i = 0; i + 1 < sizeof(kFonts) / sizeof(kFonts[0]); ++i) {
+    if (font == kFonts[i]) return kFonts[i + 1];
+  }
+  return font;
+}
 inline void apply(lv_obj_t* card, lv_obj_t* icon, lv_obj_t* title, lv_obj_t* value, const Tile& tile) {
   apply_fractional_tile_geometry(card, tile);
   apply_content(card, icon, title, value,
                 tile_geometry::extent(tile.col, tile.span_w, GRID_CELL_W, GRID_GAP),
                 tile.sensor_value_font);
+  const int width = tile_geometry::extent(tile.col, tile.span_w, GRID_CELL_W, GRID_GAP);
+  // apply_content sizes the labels for the default fonts. Larger title or
+  // value fonts need a matching label box and a new vertical center, and
+  // they step down while the two lines would leave the half-height row.
+  const int margin = inset();
+  const int height = header_height();
+  const int text_x = height + margin;
+  const lv_font_t* title_f = title ? tile_text_size::title_font(tile) : title_font();
+  const lv_font_t* value_f = nullptr;
+  if (value) {
+    value_f = tile.sensor_value_font == 0
+                  ? tile_text_size::value_font(tile, value_font(0))
+                  : value_font(tile.sensor_value_font);
+  }
+  auto block_h = [&]() {
+    int block = 0;
+    if (title) block += title_f->line_height;
+    if (value) block += (title ? text_gap() : 0) + value_f->line_height;
+    return block;
+  };
+  while (block_h() > height) {
+    if (value && smaller_ui_font(value_f) != value_f) {
+      value_f = smaller_ui_font(value_f);
+    } else if (title && smaller_ui_font(title_f) != title_f) {
+      title_f = smaller_ui_font(title_f);
+    } else {
+      break;
+    }
+  }
+  const int text_y = std::max(0, (height - block_h()) / 2);
+  auto place = [&](lv_obj_t* label, const lv_font_t* font, int y) {
+    if (!label || !font) return;
+    lv_obj_set_style_text_font(label, font, 0);
+    lv_obj_set_size(label, width - text_x - margin * 2, font->line_height);
+    lv_obj_align(label, LV_ALIGN_TOP_LEFT, text_x, y);
+  };
+  place(title, title_f, text_y);
+  place(value, value_f, text_y + (title ? title_f->line_height + text_gap() : 0));
 }
 }  // namespace compact_sensor_layout

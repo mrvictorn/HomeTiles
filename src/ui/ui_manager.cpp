@@ -19,6 +19,7 @@
 #include "src/ui/popups/vacuum/vacuum_popup.h"
 #include "src/ui/popups/calendar/calendar_popup.h"
 #include "src/ui/popups/pin/pin_popup.h"
+#include "src/ui/popups/confirm/confirm_popup.h"
 #include "src/ui/timers/timer_ui.h"
 #include "src/ui/popups/camera/camera_popup.h"
 #include "src/core/display/display_manager.h"
@@ -200,6 +201,7 @@ void UIManager::preloadPopups() {
   preload_vacuum_popup();
   preload_calendar_popup();
   preload_pin_popup();
+  preload_confirm_popup();
   preload_camera_popup();
 }
 
@@ -625,6 +627,7 @@ void UIManager::lockProtectedAccess() {
     tiles_cancel_folder_switch(pending_access_folder_id);
   }
   hide_pin_popup();
+  hide_confirm_popup();
   timer_ui::hide_popup();
   pending_access_kind = PendingAccessKind::None;
   pending_access_folder_id = 0;
@@ -699,6 +702,7 @@ void UIManager::finishFolderSwitch(uint16_t folder_id, bool success) {
   pending_access_kind = PendingAccessKind::None;
   pending_access_folder_id = 0;
   hide_pin_popup();
+  hide_confirm_popup();
   timer_ui::hide_popup();
 }
 

@@ -250,7 +250,7 @@ const lv_font_t* get_energy_value_font(const Tile& tile) {
     case 5:
       return tile_layout::content_font_28();
     default:
-      return FONT_VALUE;
+      return tile_text_size::value_font(tile, FONT_VALUE);
   }
 }
 

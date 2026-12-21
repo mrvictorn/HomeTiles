@@ -98,7 +98,8 @@ for (const domain of ['scene', 'script', 'button', 'input_button']) {
 }
 assert.match(readRepoFile('src/types/scene/web_handler.cpp'), /setSceneTarget\(tile, scene_entity_for\(server\.hasArg\("scene_alias"\)/);
 const renderer = readRepoFile('src/types/scene/renderer.cpp');
-assert.match(renderer, /new SceneEventData\{sceneTarget\(tile\), scene_cb\}/, 'a tap runs the target');
+assert.match(renderer, /new SceneEventData\{sceneTarget\(tile\), scene_cb, tile\}/, 'a tap runs the target');
+assert.match(renderer, /tile_action_confirm\(data->tile, TileConfirmAction::Run, run_scene_action, data\)/);
 assert.match(renderer, /haBridgeConfig\.findSceneEntity\(sceneTarget\(tile\)\)/, 'the icon comes from the target');
 assert.doesNotMatch(renderer, /tile\.scene_alias/, 'nothing reads the alias alone');
 assert.match(readRepoFile('src/ui/tabs/tiles/tab_tiles_unified.cpp'), /haBridgeConfig\.findSceneEntity\(sceneTarget\(tile\)\)/);

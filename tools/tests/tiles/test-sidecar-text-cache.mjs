@@ -27,7 +27,7 @@ for (const name of ['sidecarTextCached', 'sidecarTextStore', 'sidecarTextForget'
 }
 assert.ok(fn('static void sidecarKeyRemove(').includes('sidecarTextForget(sidecarTextsFor(keys), key);'));
 const map = fn('static SidecarTexts& sidecarTextsFor(');
-for (const kind of ['image', 'entity', 'title']) {
+for (const kind of ['image', 'entity', 'title', 'tile_option']) {
   assert.ok(map.includes(`if (&keys == &g_${kind}_sidecar_keys) return g_${kind}_sidecar_texts;`), kind);
 }
 
@@ -35,6 +35,7 @@ for (const kind of ['image', 'entity', 'title']) {
 for (const [signature, texts, open] of [
   ['static bool readLongTitleSd(', 'g_title_sidecar_texts', 'storageFS().open(candidate, FILE_READ)'],
   ['static bool readIconColorsSd(', 'g_icon_color_sidecar_texts', 'storageFS().open(candidate, FILE_READ)'],
+  ['static bool readTileOptionsSd(', 'g_tile_option_sidecar_texts', 'storageFS().open(candidate, FILE_READ)'],
   ['static bool readImagePathSd(', 'g_image_sidecar_texts', 'storageFS().open(imagePathFile(folder_id, index), FILE_READ)'],
   ['static bool readLongEntityIdSd(', 'g_entity_sidecar_texts', 'storageFS().open(entityPathFile(folder_id, index), FILE_READ)'],
 ]) {
@@ -48,6 +49,7 @@ for (const [signature, texts, open] of [
 for (const [signature, texts, write, done] of [
   ['static bool writeLongTitleSd(', 'g_title_sidecar_texts', 'File file = storageFS().open(temporary, FILE_WRITE);', 'sidecarKeyAdd(g_title_sidecar_keys, key);'],
   ['static bool writeIconColorsSd(', 'g_icon_color_sidecar_texts', 'File file = storageFS().open(temporary, FILE_WRITE);', 'sidecarKeyAdd(g_icon_color_sidecar_keys, key);'],
+  ['static bool writeTileOptionsSd(', 'g_tile_option_sidecar_texts', 'File file = storageFS().open(temporary, FILE_WRITE);', 'sidecarKeyAdd(g_tile_option_sidecar_keys, key);'],
   ['static bool writeImagePathSd(', 'g_image_sidecar_texts', 'File f = storageFS().open(filePath, FILE_WRITE);', 'sidecarKeyAdd(g_image_sidecar_keys, key);'],
   ['static bool writeLongEntityIdSd(', 'g_entity_sidecar_texts', 'File f = storageFS().open(filePath, FILE_WRITE);', 'sidecarKeyAdd(g_entity_sidecar_keys, key);'],
 ]) {

@@ -18,6 +18,7 @@
 #include "src/tiles/runtime/tile_icon_source.h"
 #include "src/tiles/runtime/tile_rule_icon.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/ui/shared/tone_color.h"
 #include "src/ui/popups/cover/cover_popup.h"
@@ -677,7 +678,7 @@ lv_obj_t* render_cover_tile(lv_obj_t* parent, int col, int row,
     // position on two lines (for example "Open\n40%").
     widget.value_label = lv_label_create(card);
     set_label_style(widget.value_label, lv_color_hex(ui_theme::text()),
-                    tile_layout::header_title_font());
+                    tile_text_size::title_font(tile));
     lv_label_set_long_mode(widget.value_label, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(widget.value_label, LV_PCT(100));
     lv_obj_set_style_text_align(widget.value_label, LV_TEXT_ALIGN_CENTER, 0);

@@ -16,6 +16,8 @@
 #include "src/tiles/runtime/tile_icon_source.h"
 #include "src/tiles/runtime/tile_rule_icon.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_action_confirm.h"
+#include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/types/device/device_control.h"
 #include "src/types/device/device_visual.h"
@@ -647,8 +649,19 @@ void bar_event_cb(lv_event_t* e) {
       const bool on = device_visual::fan_on(d);
       const uint32_t needed = on ? device_detail::kFanTurnOff : device_detail::kFanTurnOn;
       if (!(d.features & needed)) return;
-      start_hold(view, on ? 0 : 100);
-      device_control::fan_action(view->entity, on ? "turn_off" : "turn_on");
+      const Tile* tile = tile_renderer_get_tile_config(view->grid, view->index);
+      auto run = [](void* raw) {
+        View* target = static_cast<View*>(raw);
+        if (!target) return;
+        const Detail now = device_control::detail(target->entity);
+        const bool on_now = device_visual::fan_on(now);
+        start_hold(target, on_now ? 0 : 100);
+        device_control::fan_action(target->entity, on_now ? "turn_off" : "turn_on");
+        show(target);
+      };
+      if (tile) tile_action_confirm(*tile, on ? TileConfirmAction::TurnOff : TileConfirmAction::TurnOn, run, view);
+      else run(view);
+      return;
     } else if (view->kind == BarKind::Segments) {
       const int count = std::max<int>(1, view->count);
       int32_t length = width;
@@ -714,9 +727,19 @@ void on_card_toggle(lv_event_t* e) {
     uint8_t held = 0;
     const bool on = held_value(view, held) ? held > 0 : device_visual::fan_on(d);
     if (!(d.features & (on ? device_detail::kFanTurnOff : device_detail::kFanTurnOn))) return;
-    start_hold(view, on ? 0 : (d.has_percentage && d.percentage ? d.percentage : 100));
-    device_control::fan_action(view->entity, on ? "turn_off" : "turn_on");
-    show(view);
+    const Tile* tile = tile_renderer_get_tile_config(view->grid, view->index);
+    auto run = [](void* raw) {
+      View* target = static_cast<View*>(raw);
+      if (!target) return;
+      const Detail now = device_control::detail(target->entity);
+      uint8_t held_now = 0;
+      const bool on_now = held_value(target, held_now) ? held_now > 0 : device_visual::fan_on(now);
+      start_hold(target, on_now ? 0 : (now.has_percentage && now.percentage ? now.percentage : 100));
+      device_control::fan_action(target->entity, on_now ? "turn_off" : "turn_on");
+      show(target);
+    };
+    if (tile) tile_action_confirm(*tile, on ? TileConfirmAction::TurnOff : TileConfirmAction::TurnOn, run, view);
+    else run(view);
     return;
   }
   if (view->type != TILE_LOCK) return;
@@ -729,7 +752,19 @@ void on_card_toggle(lv_event_t* e) {
   // switch; then it switches from the side the lock reports.
   const char* target = device_control::pending_target(view->entity);
   if (*target && std::strcmp(target, d.state) != 0) return;
-  device_request(popup_target(view), device_visual::lock_on(d) ? "unlock" : "lock", true);
+  const Tile* tile = tile_renderer_get_tile_config(view->grid, view->index);
+  auto run = [](void* raw) {
+    View* target = static_cast<View*>(raw);
+    if (!target) return;
+    const Detail now = device_control::detail(target->entity);
+    device_request(popup_target(target), device_visual::lock_on(now) ? "unlock" : "lock", true);
+  };
+  if (tile) {
+    tile_action_confirm(*tile, device_visual::lock_on(d) ? TileConfirmAction::Unlock : TileConfirmAction::Lock,
+                        run, view);
+  } else {
+    run(view);
+  }
 }
 
 void on_card_event(lv_event_t* e) {

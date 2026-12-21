@@ -16,6 +16,7 @@
 #include "src/types/tile_type_policy.h"
 #include "src/types/camera/camera_entries.h"
 #include "src/types/scene/scene_target.h"
+#include "src/tiles/config/tile_options.h"
 
 // The stored grid: the profile's columns and rows. Tile positions and their
 // validation keep it whatever the panel shows.
@@ -194,6 +195,12 @@ struct Tile {
   // the map the Bridge finds on the vacuum's device). In the
   // /_tile_flow_entities sidecar.
   String flow_entities;
+  // Require confirmation before a tap action (sidecar /_tile_options).
+  // Absent = off. Custom text empty = built from the tile name and action.
+  bool require_confirm = false;
+  String confirm_text;
+  // Title and main value size: 0 inherit global, 1 large, 2 extra large.
+  uint8_t text_size = 0;
 
   Tile()
       : type(TILE_EMPTY),
@@ -273,7 +280,37 @@ static inline bool tileContentEquals(const Tile& a, const Tile& b) {
          a.icon_colors == b.icon_colors &&
          a.weather_temperature_sensor == b.weather_temperature_sensor &&
          a.weather_humidity_sensor == b.weather_humidity_sensor &&
-         a.flow_entities == b.flow_entities;
+         a.flow_entities == b.flow_entities &&
+         a.require_confirm == b.require_confirm && a.confirm_text == b.confirm_text &&
+         a.text_size == b.text_size;
+}
+
+static inline void normalizeTileOptions(Tile& tile) {
+  tile.text_size = tile_options::tileTypeHasTextSize(tile.type)
+                       ? tile_options::normalizeTextSize(tile.text_size)
+                       : tile_options::kTextSizeInherit;
+  if (!tile_options::tileTypeCanRequireConfirm(tile.type)) {
+    tile.require_confirm = false;
+    tile.confirm_text = "";
+    return;
+  }
+  tile.confirm_text = tile.require_confirm ? tile_options::normalizeConfirmText(tile.confirm_text)
+                                           : String();
+}
+
+static inline String tileOptionsRecord(const Tile& tile) {
+  if (tile.type == TILE_EMPTY) return String();
+  const bool confirm = tile_options::tileTypeCanRequireConfirm(tile.type) && tile.require_confirm;
+  const uint8_t size = tile_options::tileTypeHasTextSize(tile.type)
+                           ? tile_options::normalizeTextSize(tile.text_size)
+                           : tile_options::kTextSizeInherit;
+  const String text = confirm ? tile_options::normalizeConfirmText(tile.confirm_text) : String();
+  return tile_options::encode(confirm, size, text);
+}
+
+static inline void applyTileOptionsRecord(Tile& tile, const String& record) {
+  tile_options::decode(record, tile.require_confirm, tile.text_size, tile.confirm_text);
+  normalizeTileOptions(tile);
 }
 
 // A deleted (empty) tile keeps only its slot geometry. Its entity, texts and

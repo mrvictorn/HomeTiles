@@ -1429,6 +1429,10 @@
     .folder-full-slot { display:none; box-sizing:border-box; border:3px dashed rgba(38,166,154,0.6);
       border-radius:var(--tile-radius, 16px); cursor:pointer; z-index:1; }
     .folder-full-slot.shown { display:block; }
+    .tile[data-text-size="1"] .tile-title,
+    .tile[data-text-size="1"] .tile-value { font-size:var(--fs24, 12px); }
+    .tile[data-text-size="2"] .tile-title { font-size:var(--fs28, 14px); }
+    .tile[data-text-size="2"] .tile-value { font-size:var(--fs32, 16px); }
     .tile-title {
       color:var(--pv-text, #fff);
       font-weight:normal;

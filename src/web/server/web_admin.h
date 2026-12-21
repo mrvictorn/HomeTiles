@@ -80,6 +80,7 @@ public:
   void handleGetHardwareIo();
   void handleSaveHardwareIo();
   void handleSaveTileBorders();
+  void handleSaveTileTextSize();
   void handleSaveHeadGear();
   void handleSaveHeadSwitch();
   void handleSaveHomeHead();

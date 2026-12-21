@@ -65,7 +65,12 @@ const after = ['week_start_label', 'settings_system', 'media_tile_extras', 'medi
   'audio_max_volume', 'assist_title', 'assist_listening', 'audio_role_assist', 'audio_wake_word', 'audio_sound_off',
   'audio_role_duck', 'audio_tones', 'audio_strength', 'audio_test', 'audio_wake_two', 'audio_wake_ping',
   'audio_wake_three', 'audio_role_wake', 'audio_timer', 'audio_timer_volume',
-  'settings_advanced', 'settings_popup_close'];
+  'settings_advanced', 'settings_popup_close',
+  'tile_require_confirm', 'tile_confirm_text', 'tile_confirm_text_hint', 'tile_text_size',
+  'tile_text_size_default', 'tile_text_size_large', 'tile_text_size_extra', 'tile_text_size_global',
+  'confirm_dialog_title', 'confirm_cancel', 'confirm_confirm', 'confirm_unnamed_tile',
+  'confirm_run_fmt', 'confirm_switch_on_fmt', 'confirm_switch_off_fmt', 'confirm_turn_on_fmt',
+  'confirm_turn_off_fmt', 'confirm_lock_fmt', 'confirm_unlock_fmt', 'confirm_start_fmt'];
 assert.deepEqual(declared.slice(-fields.length - after.length, -after.length), fields, 'the media texts end the Strings schema');
 assert.deepEqual(declared.slice(-after.length), after);
 const i18n = read('src/core/i18n/i18n.cpp');

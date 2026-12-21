@@ -102,6 +102,9 @@ struct DeviceConfig {
   // converts it to the range of the respective driver.
   uint8_t screensaver_brightness_pct;  // 1-100
   bool tile_borders;           // Thin borders around normal dashboard tiles.
+  // Global tile title/value size: 0 Default, 1 Large, 2 Extra large.
+  // Tiles with text_size 0 inherit this. Absent NVS key = 0.
+  uint8_t tile_text_size = 0;
   // The layout (grid_layout::Layout): 0 classic, 1 head bar, 2 head bar
   // upright. Read at boot; a change applies after a restart.
   uint8_t layout = 0;
@@ -202,6 +205,7 @@ public:
   bool savePopupClose(bool enabled, uint16_t seconds);
   bool saveScreensaverBrightness(uint8_t brightness_pct);
   bool saveTileBorders(bool enabled);
+  bool saveTileTextSize(uint8_t size);
   bool saveLayout(uint8_t layout);
   bool saveHeadGear(bool enabled);
   bool saveHeadClock(bool enabled);

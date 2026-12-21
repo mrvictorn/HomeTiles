@@ -13,6 +13,7 @@
 #include "src/types/media/state_label.h"
 #include "src/types/media/tile_extras.h"
 #include "src/tiles/runtime/tile_renderer.h"
+#include "src/tiles/runtime/tile_text_size.h"
 #include "src/devices/device.h"
 #include "src/core/json_scan.h"
 #include "src/network/bridge/ha_bridge_config.h"
@@ -618,7 +619,7 @@ static const lv_font_t* get_sensor_value_font(const Tile& tile) {
     case 3: return tile_layout::content_font_32();
     case 4: return tile_layout::content_font_40();
     case 5: return tile_layout::content_font_28();
-    default: return FONT_VALUE;
+    default: return tile_text_size::value_font(tile, FONT_VALUE);
   }
 }
 

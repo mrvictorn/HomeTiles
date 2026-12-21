@@ -214,6 +214,12 @@
       if (wasActive) tileElem.classList.add('active');
       updateLayoutFromInputs(tab);
     applyCompactSensorPreview(tileElem, type, sensorLookLayout(), previewDisplayMode, sensorValueFont);
+    if (typeof applyTileTextSizePreview === 'function') {
+      applyTileTextSizePreview(tileElem, {
+        text_size: document.getElementById(prefix + '_tile_text_size')?.value || '0',
+        span_h: tileSpan('span_h')
+      });
+    }
       return;
     }
 
@@ -467,6 +473,12 @@
     if (type === '5') updateSwitchValuePreview(tab);
     updateLayoutFromInputs(tab);
     applyCompactSensorPreview(tileElem, type, sensorLookLayout(), previewDisplayMode, sensorValueFont);
+    if (typeof applyTileTextSizePreview === 'function') {
+      applyTileTextSizePreview(tileElem, {
+        text_size: document.getElementById(prefix + '_tile_text_size')?.value || '0',
+        span_h: tileSpan('span_h')
+      });
+    }
     // The analog and the wall clock place their face once the tile has its
     // size and classes again (updateLayoutFromInputs, applyCompactSensorPreview):
     // before them the tile measured 1 x 1 in the middle of its rebuild, and the

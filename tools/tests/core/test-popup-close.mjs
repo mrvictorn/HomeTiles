@@ -106,8 +106,10 @@ const tables = [...i18n.matchAll(/^static const Strings kStrings(\w+) = \{\n([\s
 assert.equal(tables.length, Object.keys(expected).length, 'every language');
 for (const [, code, body] of tables) {
   const lines = body.split('\n').map((line) => line.trim());
-  assert.deepEqual(lines.slice(-2), expected[code].map((text) => `"${text}",`), code);
+  const pair = expected[code].map((text) => `"${text}",`);
+  const at = lines.findIndex((line, index) => line === pair[0] && lines[index + 1] === pair[1]);
+  assert.ok(at >= 0, code);
 }
-assert.match(read('src/core/i18n/i18n.h'), /const char\* settings_advanced;\s*const char\* settings_popup_close;\s*\};/);
+assert.match(read('src/core/i18n/i18n.h'), /const char\* settings_advanced;\s*const char\* settings_popup_close;/);
 
 console.log('An open popup closes after inactivity, off by default: PASS');

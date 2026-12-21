@@ -14,6 +14,7 @@ import {radiusPolicyHost, surfaceStyleHost, popupSurfaceHost} from '../../lib/su
 import {extractFunction, inlineScriptSafe, readRepoFile} from '../../lib/admin-source.mjs';
 import {findBrowser} from '../../lib/headless-dom.mjs';
 import {valueUnitSource} from '../../lib/value-unit-source.mjs';
+import {tileTextSizeHost} from '../../lib/tile-text-size-host.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
@@ -125,13 +126,14 @@ ${strip(read('src/tiles/icons/mdi_bar_icons.h'))}
 ${strip(read('src/ui/shared/icon_lock_mark.h'))}
 // No head card over the popup here (card_cover.h).
 namespace card_cover { inline bool take_card_area(lv_area_t*) { return false; } }
+bool is_confirm_popup_visible(){return false;}lv_obj_t* confirm_popup_body(){return nullptr;}void hide_confirm_popup(){}
 ${strip(read('src/ui/popups/popup_shell.cpp'))}
 ${strip(read('src/types/weather/widgets.h'))}
 ${strip(read('src/types/weather/tile_layout.h'))}
 ${strip(read('src/ui/popups/weather/weather_popup.h'))}
 enum class GridType{TAB0,TAB1,TAB2,SCREENSAVER};constexpr int TILES_PER_GRID=1,GRID_CELL_W=Device::kGridCellW,GRID_CELL_H=Device::kGridCellH,GRID_GAP=Device::kGridGap;
 #include "src/tiles/config/tile_icon_colors.h"
-struct Tile{String title="Weather\nMunich",sensor_entity="weather.home",icon_name="weather-cloudy",sensor_unit,icon_colors,weather_temperature_sensor,weather_humidity_sensor;float col=0,row=0,span_w=1,span_h=1;uint8_t sensor_value_font=0,sensor_display_mode=0,sensor_decimals=0xFF,popup_open_mode=1;int type=12;};
+struct Tile{String title="Weather\nMunich",sensor_entity="weather.home",icon_name="weather-cloudy",sensor_unit,icon_colors,weather_temperature_sensor,weather_humidity_sensor;float col=0,row=0,span_w=1,span_h=1;uint8_t sensor_value_font=0,sensor_display_mode=0,sensor_decimals=0xFF,popup_open_mode=1,text_size=0;int type=12;};
 // No temperature/humidity sensors here (test-weather-sensor-overrides.mjs).
 namespace weather_sensors { inline uint32_t mix_hash(const String&,const String&,uint32_t h){return h;} inline void apply_temperature(const String&,const String&,float&,bool&){} inline void append_humidity(const String&,String&){} }
 ${read('src/tiles/config/tile_config.h').match(/static constexpr uint8_t SENSOR_VALUE_FONT_MAX = \d+;/)[0]}
@@ -174,6 +176,7 @@ ${fn(read('src/tiles/runtime/tile_renderer_shared.h'),'place_tile_card')}
 #include "src/tiles/runtime/tile_glass.h"
 #include "src/tiles/runtime/tile_screen.h"
 ${strip(read('src/tiles/runtime/tile_icon_disc.h'))}
+${tileTextSizeHost()}
 ${strip(read('src/tiles/runtime/compact_sensor_layout.h'))}
 void show_weather_popup(const WeatherPopupInit&){}
 // The location beside the disc (tile_header::corner_title).

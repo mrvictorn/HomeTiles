@@ -43,6 +43,7 @@ bool tiles_folder_switch_pending() { return switch_pending; }
 void cancelPending() {}
 void viewNavigationClosePopups() { popup = false; ++closes; }
 void hide_pin_popup() { pin = false; }
+void hide_confirm_popup() {}
 ${service.source}
 int main() {
   auto run = [](uint32_t at, uint32_t activity) { now_ms = at; viewNavigationServiceHomeReturn(activity); };

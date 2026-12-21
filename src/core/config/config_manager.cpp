@@ -58,6 +58,7 @@ static bool persisted_config_equal(const DeviceConfig& a,
          a.display_brightness == b.display_brightness &&
          a.screensaver_brightness_pct == b.screensaver_brightness_pct &&
          a.tile_borders == b.tile_borders &&
+         a.tile_text_size == b.tile_text_size &&
          a.layout == b.layout &&
          a.head_gear == b.head_gear &&
          a.head_clock == b.head_clock &&
@@ -250,6 +251,7 @@ ConfigManager::ConfigManager() {
   config.display_brightness = 200;
   config.screensaver_brightness_pct = kScreensaverBrightnessPctDefault;
   config.tile_borders = true;
+  config.tile_text_size = 0;
   config.layout = 0;
   config.head_gear = false;
   config.head_clock = true;
@@ -406,6 +408,8 @@ bool ConfigManager::load() {
   config.screensaver_brightness_pct =
       prefs.getUChar("ss_bright", kScreensaverBrightnessPctDefault);
   config.tile_borders = prefs.getBool("tile_border", true);
+  config.tile_text_size = prefs.getUChar("tile_text_sz", 0);
+  if (config.tile_text_size > 2) config.tile_text_size = 0;
   // b264's test switch "head_bar" is not taken over: a bar layout needs its
   // places, which only the layout window sets up.
   config.layout = prefs.getUChar("layout", 0);
@@ -749,6 +753,7 @@ bool ConfigManager::save(const DeviceConfig& cfg) {
   prefs.putUChar("disp_bright", normalized.display_brightness);
   prefs.putUChar("ss_bright", normalized.screensaver_brightness_pct);
   prefs.putBool("tile_border", normalized.tile_borders);
+  prefs.putUChar("tile_text_sz", normalized.tile_text_size > 2 ? 0 : normalized.tile_text_size);
   prefs.putUChar("layout", normalized.layout);
   prefs.putBool("head_gear", normalized.head_gear);
   prefs.putBool("head_clock", normalized.head_clock);
@@ -1111,6 +1116,25 @@ bool ConfigManager::saveTileBorders(bool enabled) {
   return true;
 }
 
+bool ConfigManager::saveTileTextSize(uint8_t size) {
+  if (size > 2) size = 0;
+#if defined(DEVICE_ESP32_S3_RGB_480)
+  if (config.tile_text_size == size) return true;
+#endif
+  Device::ScopedStorageWrite storage_write(
+      BatchedNvsWrite::kNeedsDisplayGuard);
+  BatchedNvsWrite::Preferences prefs;
+  if (!prefs.begin(PREF_NAMESPACE, false)) {
+    Serial.println("ConfigManager: Failed to open tile text size preferences");
+    return false;
+  }
+  prefs.putUChar("tile_text_sz", size);
+  if (!BatchedNvsWrite::finish(prefs)) return false;
+
+  config.tile_text_size = size;
+  return true;
+}
+
 bool ConfigManager::saveLayout(uint8_t layout) {
   if (layout > 2) return false;
 #if defined(DEVICE_ESP32_S3_RGB_480)
@@ -1307,6 +1331,7 @@ void ConfigManager::clear() {
   config.display_brightness = 200;
   config.screensaver_brightness_pct = kScreensaverBrightnessPctDefault;
   config.tile_borders = true;
+  config.tile_text_size = 0;
   config.layout = 0;
   config.head_gear = false;
   config.head_clock = true;

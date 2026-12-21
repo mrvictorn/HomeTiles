@@ -8,6 +8,7 @@
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/ui/shared/tone_color.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
 #include "src/tiles/runtime/tile_renderer.h"
 #include "src/tiles/icons/mdi_icons.h"
 #include "src/network/bridge/ha_bridge_config.h"
@@ -25,7 +26,8 @@
 #include "src/types/sensor/sensor_look.h"
 
 static const lv_font_t* get_sensor_value_font(const Tile& tile) {
-  return tile_layout::value_font_for_choice(tile.sensor_value_font, FONT_VALUE);
+  return tile_layout::value_font_for_choice(tile.sensor_value_font,
+                                           tile_text_size::value_font(tile, FONT_VALUE));
 }
 
 // The graph tile (mockup build/design-mockups/sensor-graph-2, user

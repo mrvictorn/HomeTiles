@@ -170,7 +170,7 @@ assert.match(disc, /const int gap = \(disc \* 3 \+ 5\) \/ 10;/);
 assert.match(disc, /out\.title = top \+ group - line \/ 2 \+ title_font->base_line;/);
 for (const type of ['navigate', 'scene', 'camera', 'switch']) {
   const source = read(`src/types/${type}/renderer.cpp`);
-  assert.match(source, /tile_icon_disc::icon_title_offsets\(FONT_MDI_ICONS, tile_layout::header_title_font\(\)\)/, `${type} uses the shared group`);
+  assert.match(source, /tile_icon_disc::icon_title_offsets\(FONT_MDI_ICONS, tile_(?:layout::header_title_font|text_size::title_font)\(/, `${type} uses the shared group`);
   assert.doesNotMatch(source, /LV_ALIGN_CENTER, 0,\s*tile_layout::(scale|scale_i16|scale_480)\((-20|35)\)/, `${type} has no fixed icon or title offset`);
 }
 assert.match(styles, /emit_scaled\("icon-title-icon-dy", offsets\.icon\);\s*emit_scaled\("icon-title-title-dy", offsets\.title\);/);

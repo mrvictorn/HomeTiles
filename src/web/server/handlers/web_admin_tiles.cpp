@@ -592,6 +592,12 @@ void WebAdminServer::handleGetTiles() {
     out += String(tile.key_modifier);
     out += ",\"popup_open_mode\":";
     out += String(getTilePopupOpenMode(tile));
+    out += ",\"require_confirm\":";
+    out += tile.require_confirm ? "1" : "0";
+    out += ",\"confirm_text\":\"";
+    appendJsonEscaped(out, tile.confirm_text);
+    out += "\",\"text_size\":";
+    out += String(tile.text_size);
     out += ",\"switch_style\":";
     out += String(tile.type == TILE_SWITCH ? static_cast<uint8_t>(switch_layout::from_stored(tile.sensor_decimals)) : 0);
     // Switch and Fan: the bar upright (bar_orientation.h).
@@ -795,6 +801,13 @@ void WebAdminServer::handleSaveTiles() {
   // without icon colors.
   if (server.hasArg("icon_colors")) tile.icon_colors = server.arg("icon_colors");
   tile.icon_colors = normalizeTileIconColors(tile.type, tile.icon_colors.c_str());
+  if (server.hasArg("require_confirm")) {
+    const String value = server.arg("require_confirm");
+    tile.require_confirm = value == "1" || value.equalsIgnoreCase("true") || value.equalsIgnoreCase("on");
+  }
+  if (server.hasArg("confirm_text")) tile.confirm_text = server.arg("confirm_text");
+  if (server.hasArg("text_size")) tile.text_size = tile_options::normalizeTextSize(server.arg("text_size").toInt());
+  normalizeTileOptions(tile);
   // Parse color. bg_color_default keeps legacy/default tiles as true defaults;
   // bg_color=0 is reserved for an explicitly selected black background.
   if (server.hasArg("bg_color_default") && server.arg("bg_color_default").toInt() != 0) {

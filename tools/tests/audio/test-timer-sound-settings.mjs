@@ -82,7 +82,8 @@ for (const [, name, body] of tables) {
   const values = [...body.matchAll(/^\s+"((?:[^"\\]|\\.)*)",?\s*(?:\/\/.*)?$/gm)].map((match) => match[1]);
   // Counted from the table's end: the Display page's Advanced texts follow
   // them (2026-12-16).
-  const later = fields.indexOf('settings_popup_close') - timerIndex - 1;
+  // 20 confirmation and text-size strings follow the Display page texts.
+  const later = fields.indexOf('settings_popup_close') - timerIndex - 1 + 20;
   const timer = values[values.length - 2 - later];
   const volume = values[values.length - 1 - later];
   for (const text of [timer, volume]) {
@@ -92,7 +93,7 @@ for (const [, name, body] of tables) {
   }
 }
 const de = tables.find(([, name]) => name === 'kStringsDe')[2];
-assert.match(de, /"Timer:",\n\s+"Timer-Lautstärke:",\n\s+"Erweitert",\n\s+"Popup schließen",\n?$/);
+assert.match(de, /"Timer:",\n\s+"Timer-Lautstärke:",\n\s+"Erweitert",\n\s+"Popup schließen",/);
 
 // --- The page's own code: the Timer list with the Bridge's sounds ----------
 {

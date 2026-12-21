@@ -96,6 +96,7 @@ ${stripIncludes(read('src/tiles/icons/mdi_bar_icons.h'))}
 ${stripIncludes(read('src/ui/shared/icon_lock_mark.h'))}
 // No head card over the popup here (card_cover.h).
 namespace card_cover { inline bool take_card_area(lv_area_t*) { return false; } }
+bool is_confirm_popup_visible() { return false; } lv_obj_t* confirm_popup_body() { return nullptr; } void hide_confirm_popup() {}
 ${stripIncludes(read('src/ui/popups/popup_shell.cpp'))}
 ${stripIncludes(read('src/ui/popups/popup_nav_style.h'))}
 ${stripIncludes(read('src/core/config/pin_access.h'))}

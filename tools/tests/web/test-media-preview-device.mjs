@@ -12,6 +12,7 @@ import {cppFunctionDefinitions} from '../../lib/cpp-source.mjs';
 import {lvglHost} from '../../lib/lvgl-host.mjs';
 import {bridgeCoverEdgeHost, mediaTileExtrasHost} from '../../lib/media-tile-host.mjs';
 import {radiusPolicyHost, surfaceStyleHost} from '../../lib/surface-style-host.mjs';
+import {tileTextSizeHost} from '../../lib/tile-text-size-host.mjs';
 import {extractFunction, inlineScriptSafe, readRepoFile} from '../../lib/admin-source.mjs';
 import {findBrowser} from '../../lib/headless-dom.mjs';
 
@@ -64,7 +65,7 @@ ${bridgeCoverEdgeHost()}
 ${strip(read('src/types/media/content_layout.cpp'))}
 ${renderer.slice(renderer.indexOf('static constexpr lv_coord_t kMediaControlButtonSize'), renderer.indexOf('struct MediaEventData'))}
 enum class GridType{TAB0,SCREENSAVER};constexpr int TILES_PER_GRID=1,GRID_CELL_W=Device::kGridCellW,GRID_CELL_H=Device::kGridCellH,GRID_GAP=Device::kGridGap;
-struct Tile{String title,icon_name,sensor_entity;float col=0,row=0,span_w=2,span_h=2;int type=TILE_MEDIA;uint8_t sensor_display_mode=0,sensor_value_font=0;};
+struct Tile{String title,icon_name,sensor_entity;float col=0,row=0,span_w=2,span_h=2;int type=TILE_MEDIA;uint8_t sensor_display_mode=0,sensor_value_font=0,text_size=0;};
 ${read('src/tiles/config/tile_config.h').match(/static inline bool mediaPopupCoverCentered\(const Tile& tile\) \{[^}]*\}/)[0]}
 MediaTileWidgets widgets[1];
 MediaTileWidgets* tile_renderer_get_media_widgets(GridType){return widgets;}
@@ -105,6 +106,7 @@ ${fn(renderer, 'media_tile_icon_name')}
 // The shared header the tile's name and state line come from (tile_header.h).
 static constexpr uint8_t SENSOR_VALUE_FONT_MAX = 5;
 void apply_fractional_tile_geometry(lv_obj_t*,const Tile&){}
+${tileTextSizeHost()}
 ${strip(read('src/tiles/runtime/compact_sensor_layout.h'))}
 namespace value_unit{const char*unit_text(lv_obj_t*){return "";}void show_text(lv_obj_t*l,const char*t){lv_label_set_text(l,t);}}
 ${strip(read('src/tiles/runtime/tile_header.h'))}

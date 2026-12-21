@@ -16,6 +16,7 @@
 #include "src/network/bridge/ha_bridge_config.h"
 #include "src/tiles/icons/mdi_icons.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/tiles/runtime/tile_header.h"
 #include "src/ui/shared/tone_color.h"
@@ -586,7 +587,7 @@ lv_obj_t* render_binary_sensor_tile(lv_obj_t* parent, int col, int row,
 
   widgets.state_label = lv_label_create(card);
   set_label_style(widgets.state_label, lv_color_hex(ui_theme::text()),
-                  tile_layout::value_font_for_choice(tile.sensor_value_font, tile_layout::header_title_font()));
+                  tile_layout::value_font_for_choice(tile.sensor_value_font, tile_text_size::title_font(tile)));
   lv_label_set_long_mode(widgets.state_label, LV_LABEL_LONG_WRAP);
   lv_obj_set_width(widgets.state_label, LV_PCT(100));
   lv_obj_set_style_text_align(widgets.state_label, LV_TEXT_ALIGN_CENTER, 0);

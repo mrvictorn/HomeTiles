@@ -1097,6 +1097,27 @@ struct Strings {
   // open popup's closing time.
   const char* settings_advanced;
   const char* settings_popup_close;
+  // Per-tile confirmation before a tap action, and tile text size.
+  const char* tile_require_confirm;
+  const char* tile_confirm_text;
+  const char* tile_confirm_text_hint;
+  const char* tile_text_size;
+  const char* tile_text_size_default;
+  const char* tile_text_size_large;
+  const char* tile_text_size_extra;
+  const char* tile_text_size_global;
+  const char* confirm_dialog_title;
+  const char* confirm_cancel;
+  const char* confirm_confirm;
+  const char* confirm_unnamed_tile;
+  const char* confirm_run_fmt;
+  const char* confirm_switch_on_fmt;
+  const char* confirm_switch_off_fmt;
+  const char* confirm_turn_on_fmt;
+  const char* confirm_turn_off_fmt;
+  const char* confirm_lock_fmt;
+  const char* confirm_unlock_fmt;
+  const char* confirm_start_fmt;
 };
 
 // Locale-specific display rules and short runtime strings shared by

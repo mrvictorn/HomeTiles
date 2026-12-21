@@ -18,6 +18,7 @@
 #include <string>
 #include "src/ui/shared/ui_theme.h"
 #include "src/ui/shared/value_unit.h"
+#include "src/ui/popups/confirm/confirm_popup.h"
 
 namespace {
 struct Binding {
@@ -748,6 +749,8 @@ void show_popup_shell(lv_obj_t* owner, lv_obj_t* body, lv_obj_t* title,
                        lv_obj_t* icon, lv_obj_t* close, void (*dismiss)(),
                        lv_obj_t* value) {
   if (!owner || !body || !close) return;
+  // A confirmation dialog yields to the next popup, like the PIN pad.
+  if (is_confirm_popup_visible() && body != confirm_popup_body()) hide_confirm_popup();
   Binding* binding = bind(owner, body, title, icon, close);
   if (!binding) return;
   // The popup's fixed texts take the open surface (a filled tile's color).

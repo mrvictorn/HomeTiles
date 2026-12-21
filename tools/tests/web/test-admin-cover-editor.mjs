@@ -340,7 +340,7 @@ const coverRenderer = readText(
   new URL('../../../src/types/cover/renderer.cpp', import.meta.url));
 for (const marker of [
   'tile_layout::scale_480(-8)',
-  'tile_layout::header_title_font()',
+  'tile_text_size::title_font(tile)',
   'widget.title_label = tile_header::corner_title(card, tile, tile.title.c_str())',
   'lv_obj_set_style_text_line_space(widget.value_label, 8, 0)',
   'tile_layout::scale(28)',
@@ -368,7 +368,7 @@ for (const marker of [
     throw new Error(`Cover live-icon refresh contract is missing: ${marker}`);
   }
 }
-if (!/set_label_style\(widget\.value_label,\s*lv_color_hex\(ui_theme::text\(\)\),\s*tile_layout::header_title_font\(\)\)/s.test(coverRenderer)) {
+if (!/set_label_style\(widget\.value_label,\s*lv_color_hex\(ui_theme::text\(\)\),\s*tile_text_size::title_font\(tile\)\)/s.test(coverRenderer)) {
   throw new Error('Cover value no longer uses the smaller title font');
 }
 

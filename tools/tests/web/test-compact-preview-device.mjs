@@ -11,6 +11,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {cppFunctionDefinitions} from '../../lib/cpp-source.mjs';
 import {lvglHost} from '../../lib/lvgl-host.mjs';
 import {radiusPolicyHost, surfaceStyleHost} from '../../lib/surface-style-host.mjs';
+import {tileTextSizeHost} from '../../lib/tile-text-size-host.mjs';
 import {readRepoFile} from '../../lib/admin-source.mjs';
 import {findBrowser} from '../../lib/headless-dom.mjs';
 import {decodePng} from '../../lib/png-decode.mjs';
@@ -61,7 +62,7 @@ struct TestConfigManager { TestConfig config; const TestConfig& getConfig() cons
 ${surfaceStyleHost(root)}
 ${strip(read('src/tiles/runtime/tile_renderer_fonts.h'))}
 constexpr int TILES_PER_GRID=1,GRID_CELL_W=Device::kGridCellW,GRID_CELL_H=Device::kGridCellH,GRID_GAP=Device::kGridGap;
-struct Tile{String title,icon_name;float col=0,row=0,span_w=1,span_h=0.5f;uint8_t sensor_value_font=0;int type=1;};
+struct Tile{String title,icon_name;float col=0,row=0,span_w=1,span_h=0.5f;uint8_t sensor_value_font=0;uint8_t text_size=0;int type=1;};
 ${read('src/tiles/config/tile_config.h').match(/static constexpr uint8_t SENSOR_VALUE_FONT_MAX = \d+;/)[0]}
 ${fn(read('src/tiles/runtime/tile_renderer_shared.h'),'apply_fractional_tile_geometry')}
 #include "src/types/climate/layout.h"
@@ -69,6 +70,7 @@ ${fn(read('src/tiles/runtime/tile_renderer_shared.h'),'apply_fractional_tile_geo
 #include "src/tiles/runtime/tile_glass.h"
 #include "src/tiles/runtime/tile_screen.h"
 ${strip(read('src/tiles/runtime/tile_icon_disc.h'))}
+${tileTextSizeHost()}
 ${strip(read('src/tiles/runtime/compact_sensor_layout.h'))}
 uint32_t tileDefaultBgColor(){return 0x1A1A1A;}
 constexpr int GRID_COLS=Device::kGridCols,GRID_ROWS=Device::kGridRows;

@@ -41,7 +41,7 @@ for (const type of ['pin', 'light', 'climate', 'cover', 'sensor', 'weather', 'en
 }
 assert.match(calendarPopup, /viewNavigationPopupShown\(pop\.card, pop\.target\.entities\.c_str\(\)\);/,
   'navigation compares the whole calendar list with the tile (viewNavigationService)');
-assert.match(read('src/ui/navigation/view_navigation.cpp'), /hide_calendar_popup\(\);\s*hide_device_popup\(\);\s*hide_vacuum_popup\(\);\n\}/);
+assert.match(read('src/ui/navigation/view_navigation.cpp'), /hide_calendar_popup\(\);\s*hide_device_popup\(\);\s*hide_vacuum_popup\(\);\s*hide_confirm_popup\(\);\n\}/);
 assert.match(read('src/ui/navigation/view_navigation.cpp'), /case TILE_CALENDAR:\s*case TILE_LOCK:/);
 assert.match(read('src/ui/ui_manager.cpp'), /preload_calendar_popup\(\);/);
 assert.match(read('src/tiles/runtime/tile_icon_source.cpp'), /calendar_popup_follow_tile_color\(color\);/);

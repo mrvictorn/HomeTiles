@@ -12,6 +12,7 @@
 #include "src/tiles/runtime/compact_sensor_layout.h"
 #include "src/tiles/runtime/tile_icon_disc.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
 #include "src/ui/shared/value_unit.h"
 #include "src/ui/shared/title_label.h"
 #include "src/ui/shared/ui_theme.h"
@@ -81,7 +82,7 @@ inline lv_obj_t* corner_title(lv_obj_t* card, const Tile& tile, const char* text
   const int pad_x = lv_obj_get_style_pad_left(card, LV_PART_MAIN);
   const int pad_y = lv_obj_get_style_pad_top(card, LV_PART_MAIN);
   const int right = pad_x - tile_layout::scale_480(4);
-  const lv_font_t* font = tile_layout::header_title_font();
+  const lv_font_t* font = tile_text_size::title_font(tile);
   lv_obj_t* title = lv_label_create(card);
   if (!title) return nullptr;
   set_label_style(title, lv_color_hex(ui_theme::text()), font);
@@ -127,9 +128,15 @@ inline Header create(lv_obj_t* card, const Tile& tile, bool tall, int bar_top) {
   const int text_x = inset + disc + 2 * inset;
   const int text_w = std::max(1, card_w - text_x - 2 * inset);
   const bool has_title = tile.title.length() > 0;
-  const int title_h = lv_font_get_line_height(compact_sensor_layout::title_font());
-  const lv_font_t* state_font = tall ? tile_layout::value_font_for_choice(tile.sensor_value_font, FONT_VALUE)
-                                     : compact_sensor_layout::value_font(tile.sensor_value_font);
+  const lv_font_t* title_font = tile_text_size::title_font(tile);
+  const int title_h = lv_font_get_line_height(title_font);
+  const lv_font_t* state_font = tall ? tile_layout::value_font_for_choice(
+                                           tile.sensor_value_font,
+                                           tile_text_size::value_font(tile, FONT_VALUE))
+                                     : (tile.sensor_value_font == 0
+                                            ? tile_text_size::value_font(
+                                                  tile, compact_sensor_layout::value_font(0))
+                                            : compact_sensor_layout::value_font(tile.sensor_value_font));
   header.state_font = state_font;
   const int state_h = lv_font_get_line_height(state_font);
   const int block = (has_title ? title_h : 0) + state_h;
@@ -154,7 +161,7 @@ inline Header create(lv_obj_t* card, const Tile& tile, bool tall, int bar_top) {
   }
   if (has_title) {
     header.title = lv_label_create(card);
-    set_label_style(header.title, lv_color_hex(ui_theme::text()), compact_sensor_layout::title_font());
+    set_label_style(header.title, lv_color_hex(ui_theme::text()), title_font);
     lv_label_set_long_mode(header.title, LV_LABEL_LONG_DOT);
     lv_obj_set_width(header.title, text_w);
     hometiles_title::tile(header.title, tile.title.c_str(), true);

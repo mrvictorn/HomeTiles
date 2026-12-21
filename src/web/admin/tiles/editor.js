@@ -242,6 +242,16 @@
     const clockDateFormatSelect = document.getElementById(prefix + '_clock_date_format');
     const settingsPanel = document.getElementById(prefix + 'Settings');
 
+    bindLive(document.getElementById(prefix + '_tile_text_size'), 'change', 'tileTextSize', () => {
+      updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
+    });
+    bindLive(document.getElementById(prefix + '_tile_require_confirm'), 'change', 'tileRequireConfirm', () => {
+      if (typeof syncTileOptionFields === 'function') syncTileOptionFields(tab);
+      updateDraft(tab); scheduleAutoSave(tab);
+    });
+    bindLive(document.getElementById(prefix + '_tile_confirm_text'), 'input', 'tileConfirmText', () => {
+      updateDraft(tab); scheduleAutoSave(tab);
+    });
     bindLive(titleInput, 'input', 'tileTitle', () => {
       const normalized = normalizeTileTitle(titleInput.value);
       if (normalized !== titleInput.value) titleInput.value = normalized;

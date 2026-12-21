@@ -15,6 +15,7 @@
 #include "src/tiles/runtime/tile_icon_disc.h"
 #include "src/tiles/runtime/tile_icon_source.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/ui/shared/tone_color.h"
 #include "src/types/climate/layout.h"
@@ -1494,7 +1495,7 @@ lv_obj_t* render_climate_tile(lv_obj_t* parent,
     widget.last_payload_hash = 0;
     if (!compact) {
       lv_obj_t* value = lv_label_create(card);
-      set_label_style(value, lv_color_hex(ui_theme::text()), FONT_VALUE);
+      set_label_style(value, lv_color_hex(ui_theme::text()), tile_text_size::value_font(tile, FONT_VALUE));
       lv_obj_set_width(value, LV_PCT(100));
       lv_obj_set_style_text_align(
           value, LV_TEXT_ALIGN_CENTER, 0);

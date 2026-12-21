@@ -163,7 +163,8 @@ const tileHeader = readRepoFile('src/tiles/runtime/tile_header.h');
 const tallRenderer = readRepoFile('src/types/switch/renderer.cpp') + levelBar + tileHeader;
 // An upright bar keeps the header beside the disc (bar_orientation.h).
 assert.ok(tallRenderer.includes('const bool tall = switch_layout::sensor_look(layout, tile.span_h, view->upright);') &&
-          tallRenderer.includes('tall ? tile_layout::value_font_for_choice(tile.sensor_value_font, FONT_VALUE)'));
+          tallRenderer.includes('tile_layout::value_font_for_choice(') &&
+          tallRenderer.includes('tile_text_size::value_font(tile, FONT_VALUE)'));
 assert.ok(tallRenderer.includes('tile_header::create(container, tile, tall, bar_box(tile).top);') &&
           tallRenderer.includes('header.state_center = static_cast<int16_t>((inset + disc + bar_top) / 2 - pad_y);') &&
           tallRenderer.includes('if (center >= 0) lv_obj_set_y(label, center - lv_font_get_line_height(font) / 2);'));

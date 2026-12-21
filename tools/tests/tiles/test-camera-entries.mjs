@@ -224,7 +224,7 @@ assert.ok(languages.length >= 9);
 for (const lang of languages) {
   const start = i18n.indexOf(`static const Strings kStrings${lang} = {`);
   const table = i18n.slice(start, i18n.indexOf('\n};', start));
-  const texts = [...table.matchAll(/^\s*"((?:[^"\\]|\\.)*)",\s*$/gm)].map(match => match[1]).slice(-2);
+  const texts = [...table.matchAll(/^\s*"((?:[^"\\]|\\.)*)",\s*$/gm)].map(match => match[1]).slice(-22, -20);
   assert.ok(texts.length === 2 && texts.every(text => text.length > 0) && texts[0] !== texts[1], `${lang}: button texts`);
 }
 assert.match(readRepoFile('src/core/i18n/i18n.h'), /const char\* camera_action;\s*const char\* camera_action_none;/);

@@ -85,7 +85,7 @@ assert.match(read('src/network/mqtt/mqtt_topics.cpp'), /\{TopicKey::LOCK_STAT, T
 for (const type of ['camera', 'climate', 'cover', 'energy', 'light', 'media', 'sensor', 'weather', 'pin']) {
   assert.match(read(`src/ui/popups/${type}/${type}_popup.cpp`), /hide_device_popup\(\);/, `${type} hides the device popup`);
 }
-assert.match(read('src/ui/navigation/view_navigation.cpp'), /hide_device_popup\(\);\n  hide_vacuum_popup\(\);\n\}/);
+assert.match(read('src/ui/navigation/view_navigation.cpp'), /hide_device_popup\(\);\n  hide_vacuum_popup\(\);\n  hide_confirm_popup\(\);\n\}/);
 assert.match(read('src/ui/navigation/view_navigation.cpp'), /case TILE_LOCK: case TILE_ALARM: case TILE_FAN: case TILE_VACUUM: return true;/);
 assert.match(read('src/ui/ui_manager.cpp'), /preload_device_popup\(\);/);
 assert.match(read('src/tiles/runtime/tile_icon_source.cpp'), /device_popup_follow_tile_color\(color\);/);
@@ -95,7 +95,9 @@ assert.match(read('src/tiles/runtime/tile_update_service.h'), /process_device_up
 // the Alarm panel has none (user 02.10.).
 const tile = read('src/types/device/device_tile.cpp');
 assert.match(tile, /if \(view->type != TILE_ALARM\) \{\s*lv_obj_add_event_cb\(card, on_card_toggle,\s*popup_event == LV_EVENT_SHORT_CLICKED \? LV_EVENT_LONG_PRESSED : LV_EVENT_SHORT_CLICKED/);
-assert.match(tile, /if \(\*target && std::strcmp\(target, d\.state\) != 0\) return;\s*device_request\(popup_target\(view\), device_visual::lock_on\(d\) \? "unlock" : "lock", true\);/);
+assert.match(tile, /if \(\*target && std::strcmp\(target, d\.state\) != 0\) return;/);
+assert.match(tile, /device_request\(popup_target\(target\), device_visual::lock_on\(now\) \? "unlock" : "lock", true\);/);
+assert.match(tile, /tile_action_confirm\(\*tile, device_visual::lock_on\(d\) \? TileConfirmAction::Unlock : TileConfirmAction::Lock/);
 
 // The lock shows only reported states (user 02.10.: a code the lock itself
 // rejected, answered ok by Home Assistant, left an orange thumb on the

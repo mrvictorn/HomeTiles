@@ -45,6 +45,6 @@ assert.match(navigation, /if \(requested == "screensaver" && screensaverTarget\(
 assert.match(navigation, /void showScreensaverNow\(\) \{\s*cancelPending\(\);\s*auto_close\.active = false;\s*powerManager\.wakeFromDisplaySleep\("screensaver command"\);\s*show_image_screensaver\(\);/);
 // Off ends a shown screensaver and shows Home, like Back to Home.
 const off = navigation.slice(navigation.indexOf('void viewNavigationScreensaver(bool on) {'));
-assert.match(off, /if \(!is_image_screensaver_visible\(\)\) return;[\s\S]*?hide_image_screensaver\(\);\s*viewNavigationClosePopups\(\);\s*hide_pin_popup\(\);\s*uiManager\.switchToFolder\(TileConfig::rootFolderId\(\)\);/);
+assert.match(off, /if \(!is_image_screensaver_visible\(\)\) return;[\s\S]*?hide_image_screensaver\(\);\s*viewNavigationClosePopups\(\);\s*hide_pin_popup\(\);\s*hide_confirm_popup\(\);\s*uiManager\.switchToFolder\(TileConfig::rootFolderId\(\)\);/);
 
 console.log('Screensaver from Home Assistant (#176): switch command, View target for level 9, both times both ways: PASS');

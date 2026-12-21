@@ -9,6 +9,7 @@
 #include "src/tiles/runtime/tile_icon_source.h"
 #include "src/tiles/runtime/compact_sensor_layout.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/ui/shared/tone_color.h"
 #include "src/types/camera/picture.h"
@@ -221,20 +222,20 @@ lv_obj_t* render_camera_tile(lv_obj_t* parent,
     tile_icon_source::apply_initial(icon, tile);
     if (!compact) {
       lv_obj_align(icon, LV_ALIGN_CENTER, 0,
-                   tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_layout::header_title_font()).icon);
+                   tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_text_size::title_font(tile)).icon);
       tile_icon_disc::add_round(card, icon);
     }
   }
 
   lv_obj_t* title_label = lv_label_create(card);
   set_label_style(title_label, lv_color_hex(ui_theme::text()),
-                  tile_layout::header_title_font());
+                  tile_text_size::title_font(tile));
   hometiles_title::tile(title_label, title.c_str(), false);
   if (compact) {
     compact_sensor_layout::apply(card, icon, title_label, nullptr, tile);
   } else if (icon) {
     lv_obj_align(title_label, LV_ALIGN_CENTER, 0,
-                 tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_layout::header_title_font()).title);
+                 tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_text_size::title_font(tile)).title);
   } else {
     lv_obj_center(title_label);
   }

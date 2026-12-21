@@ -52,6 +52,9 @@ void appendAdminScripts(String& html) {
     appendJsStringLiteral(html, value);
     html += ",\n";
   };
+  appendJsEntry("tileTextSizeDefault", tr.tile_text_size_default);
+  appendJsEntry("tileTextSizeLarge", tr.tile_text_size_large);
+  appendJsEntry("tileTextSizeExtra", tr.tile_text_size_extra);
   appendJsEntry("folderPrefix", tr.folder_prefix);
   appendJsEntry("selectTileFirst", tr.js_select_tile_first);
   appendJsEntry("tileCopied", tr.js_tile_copied);
@@ -302,6 +305,8 @@ void appendAdminScripts(String& html) {
           String(kScreensaverDefaultTileOpacity) + ";\n";
   html += "  const SCREENSAVER_FOLDER_ID = " +
           String(TileConfig::kScreensaverGridStorageId) + ";\n";
+  html += "  globalThis.HOMETILES_TILE_TEXT_SIZE = " +
+          String(configManager.getConfig().tile_text_size) + ";\n";
   html += "  const SCREENSAVER_MAX_WALLPAPERS = " +
           String(static_cast<unsigned>(kMaxScreensaverWallpapers)) + ";\n";
   // The panel's time and date format (Settings, Localization) as "Auto"

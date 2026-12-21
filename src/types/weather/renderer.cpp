@@ -6,6 +6,7 @@
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/ui/shared/tone_color.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
 #include "src/tiles/runtime/tile_header.h"
 #include "src/tiles/runtime/tile_icon_disc.h"
 #include "src/tiles/icons/mdi_icons.h"
@@ -161,8 +162,10 @@ lv_obj_t* render_weather_tile(lv_obj_t* parent, int col, int row, const Tile& ti
   lv_obj_t* sep_label = nullptr;
   lv_obj_t* temp_label = nullptr;
 
+  const lv_font_t* weather_value_font =
+      tile_text_size::value_font(tile, weather_tile::value_font());
   if (weather_shows_condition(tile.span_w)) {
-    const lv_font_t* condition_font = weather_tile::value_font();
+    const lv_font_t* condition_font = weather_value_font;
 
     condition_label = lv_label_create(value_row);
     set_label_style(condition_label, lv_color_hex(ui_theme::text()), condition_font);
@@ -175,14 +178,13 @@ lv_obj_t* render_weather_tile(lv_obj_t* parent, int col, int row, const Tile& ti
     lv_obj_add_flag(condition_label, LV_OBJ_FLAG_HIDDEN);
 
     sep_label = lv_label_create(value_row);
-    set_label_style(sep_label, lv_color_hex(ui_theme::text()),
-                    weather_tile::value_font());
+    set_label_style(sep_label, lv_color_hex(ui_theme::text()), weather_value_font);
     lv_label_set_text(sep_label, "|");
     lv_obj_add_flag(sep_label, LV_OBJ_FLAG_HIDDEN);
   }
 
   temp_label = lv_label_create(value_row);
-  set_label_style(temp_label, lv_color_hex(ui_theme::text()), weather_tile::value_font());
+  set_label_style(temp_label, lv_color_hex(ui_theme::text()), weather_value_font);
   lv_label_set_text(temp_label, "--");
 
   if (!show_forecast) {

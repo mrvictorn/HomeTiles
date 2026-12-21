@@ -42,6 +42,7 @@
       span_w: document.getElementById(prefix + '_tile_span_w')?.value || '1',
       span_h: document.getElementById(prefix + '_tile_span_h')?.value || '1'
     };
+    if (typeof collectTileOptionFields === 'function') Object.assign(d, collectTileOptionFields(tab));
     if (currentTileIndex === HIDDEN_SETTINGS_TILE_INDEX) d.type = '7';
     Object.assign(d, collectTypeFieldValues(tab));
     d._dirty = true;
@@ -70,6 +71,7 @@
     const spanHEl = document.getElementById(prefix + '_tile_span_h');
     if (spanHEl) spanHEl.value = d.span_h || '1';
     syncTileSizePolicy(tab);
+    if (typeof loadTileOptionFields === 'function') loadTileOptionFields(tab, d);
     const meta = getTileTypeMeta(d.type || '0');
     callTypeHandler(meta, 'load', prefix, d);
     syncIconDiscFields(prefix);

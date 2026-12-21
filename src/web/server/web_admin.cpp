@@ -264,6 +264,8 @@ bool WebAdminServer::start() {
               guarded(withStorageHold([this]() { this->handleSaveHardwareIo(); })));
     server.on("/api/display/tile-borders", HTTP_POST,
               guarded(withStorageHold([this]() { this->handleSaveTileBorders(); })));
+    server.on("/api/display/tile-text-size", HTTP_POST,
+              guarded(withStorageHold([this]() { this->handleSaveTileTextSize(); })));
     server.on("/api/display/gestures", HTTP_GET,
               guarded([this]() { this->handleGestures(); }));
     server.on("/api/display/gestures", HTTP_POST,

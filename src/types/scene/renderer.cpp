@@ -3,6 +3,8 @@
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/ui/shared/tone_color.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
+#include "src/tiles/runtime/tile_text_size.h"
+#include "src/tiles/runtime/tile_action_confirm.h"
 #include "src/tiles/runtime/tile_icon_disc.h"
 #include "src/tiles/runtime/tile_icon_source.h"
 #include "src/tiles/runtime/compact_sensor_layout.h"
@@ -156,7 +158,16 @@ static void icon_dsc_delete_cb(lv_event_t* e) {
 struct SceneEventData {
   String scene_alias;
   scene_publish_cb_t callback;
+  Tile tile;
 };
+
+void run_scene_action(void* raw) {
+  SceneEventData* data = static_cast<SceneEventData*>(raw);
+  if (data && data->callback) {
+    Serial.printf("[Tile] Scene activated: %s\n", data->scene_alias.c_str());
+    data->callback(data->scene_alias.c_str());
+  }
+}
 
 lv_obj_t* render_scene_tile(lv_obj_t* parent, int col, int row, const Tile& tile, uint8_t index, scene_publish_cb_t scene_cb) {
   lv_obj_t* btn = lv_button_create(parent);
@@ -310,7 +321,7 @@ lv_obj_set_style_bg_grad_dir(btn, LV_GRAD_DIR_NONE, LV_PART_MAIN | LV_STATE_PRES
   // concentric corner disc and the title beside it.
   const bool compact = tile_geometry::compact_icon_title(tile.type, tile.span_w, tile.span_h);
   const tile_icon_disc::IconTitleOffsets offsets =
-      tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_layout::header_title_font());
+      tile_icon_disc::icon_title_offsets(FONT_MDI_ICONS, tile_text_size::title_font(tile));
 
   // Position icon
   if (icon_img) {
@@ -347,7 +358,7 @@ lv_obj_set_style_bg_grad_dir(btn, LV_GRAD_DIR_NONE, LV_PART_MAIN | LV_STATE_PRES
     lv_obj_t* l = lv_label_create(btn);
     title_lbl = l;
     if (l) {
-      set_label_style(l, lv_color_hex(ui_theme::text()), tile_layout::header_title_font());
+      set_label_style(l, lv_color_hex(ui_theme::text()), tile_text_size::title_font(tile));
       hometiles_title::tile(l, tile.title.c_str(), false);
       if (compact) {
         // compact_sensor_layout places it beside the disc below.
@@ -362,17 +373,15 @@ lv_obj_set_style_bg_grad_dir(btn, LV_GRAD_DIR_NONE, LV_PART_MAIN | LV_STATE_PRES
 
   // Event handler for scene activation.
   if (scene_cb && sceneTarget(tile).length()) {
-    SceneEventData* event_data = new SceneEventData{sceneTarget(tile), scene_cb};
+    SceneEventData* event_data = new SceneEventData{sceneTarget(tile), scene_cb, tile};
 
     lv_obj_add_event_cb(
         btn,
         [](lv_event_t* e) {
           if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
           SceneEventData* data = static_cast<SceneEventData*>(lv_event_get_user_data(e));
-          if (data && data->callback) {
-            Serial.printf("[Tile] Scene activated: %s\n", data->scene_alias.c_str());
-            data->callback(data->scene_alias.c_str());
-          }
+          if (!data) return;
+          tile_action_confirm(data->tile, TileConfirmAction::Run, run_scene_action, data);
         },
         LV_EVENT_CLICKED,
         event_data);

@@ -474,6 +474,7 @@ static const char* kTitlePathDir = "/_tile_titles";
 static const char* kIconColorPathDir = "/_tile_icon_colors";
 static const char* kWeatherSensorPathDir = "/_tile_weather_sensors";
 static const char* kFlowEntityPathDir = "/_tile_flow_entities";
+static const char* kTileOptionPathDir = "/_tile_options";
 static const char* kTileGridDir = "/_tile_grids";
 static const char* kFolderIndexFile = "/_tile_grids/folders.bin";
 static constexpr uint32_t kFolderIndexMagic = 0x54464C44;  // 'TFLD'
@@ -607,6 +608,7 @@ static std::vector<uint32_t> g_title_sidecar_keys;
 static std::vector<uint32_t> g_icon_color_sidecar_keys;
 static std::vector<uint32_t> g_weather_sensor_sidecar_keys;
 static std::vector<uint32_t> g_flow_entity_sidecar_keys;
+static std::vector<uint32_t> g_tile_option_sidecar_keys;
 
 static uint32_t sidecarKey(uint16_t folder_id, size_t index) {
   return (static_cast<uint32_t>(folder_id) << 8) | static_cast<uint8_t>(index);
@@ -637,6 +639,7 @@ static SidecarTexts g_title_sidecar_texts;
 static SidecarTexts g_icon_color_sidecar_texts;
 static SidecarTexts g_weather_sensor_sidecar_texts;
 static SidecarTexts g_flow_entity_sidecar_texts;
+static SidecarTexts g_tile_option_sidecar_texts;
 
 static SemaphoreHandle_t sidecarTextsLock() {
   static SemaphoreHandle_t lock = xSemaphoreCreateMutex();
@@ -689,6 +692,7 @@ static SidecarTexts& sidecarTextsFor(const std::vector<uint32_t>& keys) {
   if (&keys == &g_title_sidecar_keys) return g_title_sidecar_texts;
   if (&keys == &g_weather_sensor_sidecar_keys) return g_weather_sensor_sidecar_texts;
   if (&keys == &g_flow_entity_sidecar_keys) return g_flow_entity_sidecar_texts;
+  if (&keys == &g_tile_option_sidecar_keys) return g_tile_option_sidecar_texts;
   return g_icon_color_sidecar_texts;
 }
 
@@ -721,6 +725,7 @@ static void ensureSidecarIndexBuilt() {
   scanSidecarDir(kIconColorPathDir, g_icon_color_sidecar_keys);
   scanSidecarDir(kWeatherSensorPathDir, g_weather_sensor_sidecar_keys);
   scanSidecarDir(kFlowEntityPathDir, g_flow_entity_sidecar_keys);
+  scanSidecarDir(kTileOptionPathDir, g_tile_option_sidecar_keys);
 }
 
 static String entityPathFileLegacy(const char* prefix, size_t index) {
@@ -1347,6 +1352,81 @@ static void applyFlowEntitiesFromSd(uint16_t folder_id, TileGridConfig& grid) {
   }
 }
 
+static String tileOptionPathFile(uint16_t folder_id, size_t index) {
+  char path[64];
+  snprintf(path, sizeof(path), "%s/f%u_%02u.txt", kTileOptionPathDir,
+           static_cast<unsigned>(folder_id), static_cast<unsigned>(index));
+  return String(path);
+}
+
+static bool readTileOptionsSd(uint16_t folder_id, size_t index, String& out) {
+  if (!storageReady()) return false;
+  ensureSidecarIndexBuilt();
+  const uint32_t key = sidecarKey(folder_id, index);
+  if (!sidecarKeyPresent(g_tile_option_sidecar_keys, key)) return false;
+  if (sidecarTextCached(g_tile_option_sidecar_texts, key, out)) return true;
+  const String path = tileOptionPathFile(folder_id, index);
+  for (const String& candidate : {path, tmpPathFor(path), backupPathFor(path)}) {
+    File file = storageFS().open(candidate, FILE_READ);
+    if (!file) continue;
+    const size_t size = file.size();
+    if (size == 0 || size > tile_options::kRecordMax) { file.close(); continue; }
+    String value = file.readString();
+    file.close();
+    if (value.length() != size) continue;
+    out = value;
+    sidecarTextStore(g_tile_option_sidecar_texts, key, value);
+    return true;
+  }
+  return false;
+}
+
+static bool writeTileOptionsSd(uint16_t folder_id, size_t index, const String& record) {
+  if (!storageReady()) return false;
+  if (record.length() > tile_options::kRecordMax) return false;
+  ensureSidecarIndexBuilt();
+  const uint32_t key = sidecarKey(folder_id, index);
+  const String path = tileOptionPathFile(folder_id, index);
+  const bool present = sidecarKeyPresent(g_tile_option_sidecar_keys, key);
+  if (record.length() == 0) {
+    if (!present) return true;
+    for (const String& candidate : {path, tmpPathFor(path), backupPathFor(path)})
+      if (storageFS().exists(candidate) && !storageFS().remove(candidate)) return false;
+    sidecarKeyRemove(g_tile_option_sidecar_keys, key);
+    return true;
+  }
+  String current;
+  if (readTileOptionsSd(folder_id, index, current) && current == record) return true;
+  if (!storageFS().exists(kTileOptionPathDir) && !storageFS().mkdir(kTileOptionPathDir)) return false;
+  sidecarTextForget(g_tile_option_sidecar_texts, key);
+  const String temporary = tmpPathFor(path);
+  if (storageFS().exists(temporary)) storageFS().remove(temporary);
+  File file = storageFS().open(temporary, FILE_WRITE);
+  if (!file) return false;
+  const size_t written = file.print(record);
+  file.flush(); file.close();
+  if (written != record.length() || !replaceFileWithPreparedTmp(temporary, path)) {
+    storageFS().remove(temporary);
+    return false;
+  }
+  sidecarKeyAdd(g_tile_option_sidecar_keys, key);
+  sidecarTextStore(g_tile_option_sidecar_texts, key, record);
+  return true;
+}
+
+static void applyTileOptionsFromSd(uint16_t folder_id, TileGridConfig& grid) {
+  for (size_t index = 0; index < TILES_PER_GRID; ++index) {
+    Tile& tile = grid.tiles[index];
+    tile.require_confirm = false;
+    tile.confirm_text = "";
+    tile.text_size = 0;
+    if (tile.type == TILE_EMPTY) continue;
+    String record;
+    if (!readTileOptionsSd(folder_id, index, record)) continue;
+    applyTileOptionsRecord(tile, record);
+  }
+}
+
 #if defined(DEVICE_ESP32_S3_RGB_480)
 static bool sidecarTextMatches(bool has_sidecar, const String& file_path,
                                const String& expected,
@@ -1396,6 +1476,12 @@ static bool gridSidecarsMatchStored(uint16_t folder_id,
     if (tile.flow_entities.length()
             ? (!readFlowEntitiesSd(folder_id, index, stored_flow) || stored_flow != tile.flow_entities)
             : sidecarKeyPresent(g_flow_entity_sidecar_keys, key)) return false;
+
+    String stored_options;
+    const String options = tileOptionsRecord(tile);
+    if (options.length()
+            ? (!readTileOptionsSd(folder_id, index, stored_options) || stored_options != options)
+            : sidecarKeyPresent(g_tile_option_sidecar_keys, key)) return false;
 
     const bool entity_required =
         entityTileStoresSensorEntity(tile.type) &&
@@ -3972,6 +4058,7 @@ bool TileConfig::deleteFolder(uint16_t folder_id) {
       writeIconColorsSd(id, i, "");
       writeWeatherSensorsSd(id, i, "");
       writeFlowEntitiesSd(id, i, "");
+      writeTileOptionsSd(id, i, "");
     }
     tile_layouts::drop_folder(id);
   }
@@ -4313,6 +4400,7 @@ bool TileConfig::loadGrid(uint16_t folder_id, TileGridConfig& grid,
   applyIconColorsFromSd(folder_id, grid);
   applyWeatherSensorsFromSd(folder_id, grid);
   applyFlowEntitiesFromSd(folder_id, grid);
+  applyTileOptionsFromSd(folder_id, grid);
 
   // Retired tile types become empty without renumbering the persisted enum.
   // Empty tiles saved before deletion cleared them still carry the deleted
@@ -4465,6 +4553,11 @@ bool TileConfig::saveGridInPlace(uint16_t folder_id, TileGridConfig& grid,
       invalidateFolderEntityCache();
       return false;
     }
+    if (!writeTileOptionsSd(folder_id, grid_idx, tileOptionsRecord(tile))) {
+      Serial.println("[TileConfig] Error saving tile confirmation or text size");
+      invalidateFolderEntityCache();
+      return false;
+    }
     if (working.tiles[grid_idx].type == TILE_IMAGE ||
         working.tiles[grid_idx].type == TILE_SCENE) {
       if (!storageReady()) {
@@ -4535,6 +4628,7 @@ bool TileConfig::warmSidecarTextStep() {
       {&g_entity_sidecar_keys, &g_entity_sidecar_texts, readLongEntityIdSd},
       {&g_flow_entity_sidecar_keys, &g_flow_entity_sidecar_texts, readFlowEntitiesSd},
       {&g_weather_sensor_sidecar_keys, &g_weather_sensor_sidecar_texts, readWeatherSensorsSd},
+      {&g_tile_option_sidecar_keys, &g_tile_option_sidecar_texts, readTileOptionsSd},
       {&g_image_sidecar_keys, &g_image_sidecar_texts, readImagePathSd},
   };
   static size_t kind = 0;

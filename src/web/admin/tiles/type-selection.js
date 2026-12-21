@@ -45,6 +45,7 @@
         }
         const meta = colorMeta;
         callTypeHandler(meta, 'load', prefix, data);
+        if (typeof loadTileOptionFields === 'function') loadTileOptionFields(tab, data);
         syncIconDiscFields(prefix);
         refreshEntityOptionLists(prefix);
         syncGaugeUi(tab);
@@ -139,6 +140,7 @@
       const fieldsEl = document.getElementById(prefix + '_' + meta.fields + '_fields');
       if (fieldsEl) fieldsEl.classList.add('show');
     }
+    if (typeof syncTileOptionFields === 'function') syncTileOptionFields(tab);
     if (meta.onSelect) {
       callTypeHandler(meta, 'onSelect', tab);
     }

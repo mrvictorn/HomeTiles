@@ -12,6 +12,7 @@ import {cppFunctionDefinitions} from '../../lib/cpp-source.mjs';
 import {lvglHost} from '../../lib/lvgl-host.mjs';
 import {valueUnitSource} from '../../lib/value-unit-source.mjs';
 import {radiusPolicyHost, toneColorHost, popupSurfaceHost} from '../../lib/surface-style-host.mjs';
+import {confirmPopupHost} from '../../lib/confirm-popup-host.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n?/g, '\n');
@@ -166,6 +167,7 @@ ${strip(read('src/tiles/icons/mdi_bar_icons.h'))}
 ${strip(read('src/ui/shared/icon_lock_mark.h'))}
 // No head card over the popup here (card_cover.h).
 namespace card_cover { inline bool take_card_area(lv_area_t*) { return false; } }
+${confirmPopupHost()}
 ${strip(read('src/ui/popups/popup_shell.cpp'))}
 int flushed=0;lv_area_t flushed_area{};
 struct Body{PopupShellParts parts;lv_obj_t* value=nullptr;};

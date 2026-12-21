@@ -38,6 +38,9 @@ inline const lv_font_t* header_title_font() {
 #endif
 }
 
+// Defined in tile_text_size.h after Tile and the global setting are visible.
+// Callers that have a Tile use tile_text_size::title_font(tile).
+
 inline void apply_mdi_icon_scale(lv_obj_t* label) {
   // Each compact layout selects a native-size MDI font at compile time.
   // Keeping this hook as a no-op avoids a runtime transform and preserves

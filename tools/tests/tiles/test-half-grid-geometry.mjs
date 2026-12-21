@@ -5,6 +5,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {lvglHost} from '../../lib/lvgl-host.mjs';
+import {tileTextSizeHost} from '../../lib/tile-text-size-host.mjs';
 import {cppFunctionDefinitions} from '../../lib/cpp-source.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = p => fs.readFileSync(path.join(root,p),'utf8');
@@ -32,7 +33,7 @@ ${radiusPolicyHost(root,'Device::kGridCellH','Device::kGridGap')}
 struct Config{int tile_radius=tile_radius::kMinimum;bool tile_borders=true;bool icon_discs=true;uint8_t icon_glow=icon_glow::kDefault;};
 struct Manager{Config config;const Config& getConfig(){return config;}}configManager;
 ${surfaceStyleHost(root)}
-struct Tile{int type=TILE_SENSOR;float col=0,row=0,span_w=1,span_h=1;uint8_t sensor_display_mode=0;uint8_t sensor_value_font=0;bool layout_hidden=false;};
+struct Tile{int type=TILE_SENSOR;float col=0,row=0,span_w=1,span_h=1;uint8_t sensor_display_mode=0;uint8_t sensor_value_font=0;uint8_t text_size=0;bool layout_hidden=false;};
 ${read('src/tiles/config/tile_config.h').match(/static constexpr uint8_t SENSOR_VALUE_FONT_MAX = \d+;/)[0]}
 ${fn('src/tiles/config/tile_config.h','tileBorderEnabled')}
 struct PackedQuarterGridV7{uint8_t version=7,quarter_index=0,reserved[2]={};};
@@ -53,6 +54,7 @@ ${fn('src/tiles/runtime/tile_renderer.cpp','set_tile_grid_cell')}
 #include "src/tiles/runtime/tile_glass.h"
 #include "src/tiles/runtime/tile_screen.h"
 ${strip(read('src/tiles/runtime/tile_icon_disc.h'))}
+${tileTextSizeHost()}
 ${strip(read('src/tiles/runtime/compact_sensor_layout.h'))}
 int main(){
  {

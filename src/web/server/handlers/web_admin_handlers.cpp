@@ -911,3 +911,20 @@ void WebAdminServer::handleSaveTileBorders() {
               enabled ? "{\"success\":true,\"enabled\":true}"
                       : "{\"success\":true,\"enabled\":false}");
 }
+
+void WebAdminServer::handleSaveTileTextSize() {
+  webAdminMarkActivity();
+  if (!server.hasArg("size")) {
+    sendJsonError(server, 400, "Missing size value");
+    return;
+  }
+  const int raw = server.arg("size").toInt();
+  const uint8_t size = (raw >= 0 && raw <= 2) ? static_cast<uint8_t>(raw) : 0;
+  if (!configManager.saveTileTextSize(size)) {
+    sendJsonError(server, 500, "Could not save tile text size");
+    return;
+  }
+  tiles_request_reload_all();
+  server.send(200, "application/json",
+              String("{\"success\":true,\"size\":") + static_cast<int>(size) + "}");
+}

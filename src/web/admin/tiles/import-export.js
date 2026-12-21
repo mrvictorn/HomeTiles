@@ -1027,6 +1027,11 @@
     // Per-tile icon colors (Sensor family, Binary sensor, Energy); older
     // exports without the field import without icon colors.
     if (typeof tile.icon_colors === 'string') fd.append('icon_colors', tile.icon_colors);
+    if (tile.require_confirm !== undefined && tile.require_confirm !== null) {
+      fd.append('require_confirm', ['1', 'true', 'on'].includes(String(tile.require_confirm)) ? '1' : '0');
+    }
+    if (typeof tile.confirm_text === 'string') fd.append('confirm_text', tile.confirm_text);
+    if (tile.text_size !== undefined && tile.text_size !== null) fd.append('text_size', tile.text_size);
 
     if ([21, 22, 23].includes(safeType)) fd.append('sensor_value_font', tile.sensor_value_font ?? 2);
     if (safeType === 1) {

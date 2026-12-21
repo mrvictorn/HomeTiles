@@ -1089,6 +1089,19 @@ static void appendTileTabHTML(
       global_panel += "</button>";
     }
     global_panel += "</div></div>";
+    global_panel += "<div class=\"global-settings-field\"><label>";
+    appendHtmlEscaped(global_panel, tr.tile_text_size_global);
+    global_panel += "</label><div class=\"icon-color-segmented choice-row global-tile-text-size\" role=\"group\">";
+    const char* size_labels[3] = {tr.tile_text_size_default, tr.tile_text_size_large, tr.tile_text_size_extra};
+    for (uint8_t size = 0; size < 3; ++size) {
+      global_panel += "<button type=\"button\" data-tile-text-size=\"" + String(size) +
+                      "\" onclick=\"saveTileTextSize(" + String(size) + ")\"";
+      if (display.tile_text_size == size) global_panel += " class=\"active\"";
+      global_panel += ">";
+      appendHtmlEscaped(global_panel, size_labels[size]);
+      global_panel += "</button>";
+    }
+    global_panel += "</div></div>";
     // The gesture menu (swipe_gestures.h, user 2026-10-11): one action per
     // edge, each action once (tiles/gestures.js swaps on a second use).
     {
@@ -1552,6 +1565,26 @@ static void appendTileTabHTML(
   append_tile_color_from_icon_html(html, tab_id);
   // Position and size: dragging and resizing in the grid edit them; the
   // values stay in hidden inputs for drafts, undo, copy and saving.
+  html += "<div class=\"global-settings-field\"><label for=\"" + tab_id + "_tile_text_size\">";
+  appendHtmlEscaped(html, tr.tile_text_size);
+  html += "</label><select id=\"" + tab_id + "_tile_text_size\">";
+  html += "<option value=\"0\">";
+  appendHtmlEscaped(html, tr.tile_text_size_default);
+  html += "</option><option value=\"1\">";
+  appendHtmlEscaped(html, tr.tile_text_size_large);
+  html += "</option><option value=\"2\">";
+  appendHtmlEscaped(html, tr.tile_text_size_extra);
+  html += "</option></select></div>";
+  html += "<label class=\"inline-checkbox\" id=\"" + tab_id + "_tile_require_confirm_row\"><input type=\"checkbox\" id=\"" +
+          tab_id + "_tile_require_confirm\"> ";
+  appendHtmlEscaped(html, tr.tile_require_confirm);
+  html += "</label><div class=\"global-settings-field\" id=\"" + tab_id + "_tile_confirm_text_row\"><label for=\"" +
+          tab_id + "_tile_confirm_text\">";
+  appendHtmlEscaped(html, tr.tile_confirm_text);
+  html += "</label><input type=\"text\" id=\"" + tab_id + "_tile_confirm_text\" maxlength=\"160\" placeholder=\"";
+  appendHtmlEscaped(html, tr.tile_confirm_text_hint);
+  html += "\"></div>";
+
   html += R"html(
 <input type="hidden" id=")html";
   html += tab_id;

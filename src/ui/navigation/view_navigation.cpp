@@ -17,6 +17,7 @@
 #include "src/ui/popups/vacuum/vacuum_popup.h"
 #include "src/ui/popups/calendar/calendar_popup.h"
 #include "src/ui/popups/pin/pin_popup.h"
+#include "src/ui/popups/confirm/confirm_popup.h"
 #include "src/ui/timers/timer_ui.h"
 #include "src/tiles/runtime/tile_icon_source.h"
 #include "src/ui/screensaver/image_screensaver.h"
@@ -420,6 +421,7 @@ bool openTarget(const String& requested) {
   auto_close.active = false;
   viewNavigationClosePopups();
   hide_pin_popup();
+  hide_confirm_popup();
   timer_ui::hide_popup();
   hide_image_screensaver();
   powerManager.wakeFromDisplaySleep("view command");
@@ -496,6 +498,7 @@ void viewNavigationClosePopups() {
   hide_calendar_popup();
   hide_device_popup();
   hide_vacuum_popup();
+  hide_confirm_popup();
 }
 
 // Back to Home after the time without a touch (#163), once per quiet spell:
@@ -531,6 +534,7 @@ void viewNavigationServiceHomeReturn(uint32_t last_activity_ms) {
   cancelPending();
   viewNavigationClosePopups();
   hide_pin_popup();
+  hide_confirm_popup();
   uiManager.switchToFolder(TileConfig::rootFolderId());
   Serial.printf("[HomeReturn] Back to Home after %u s without a touch\n",
                 static_cast<unsigned>(cfg.home_return_seconds));
@@ -577,6 +581,7 @@ void viewNavigationScreensaver(bool on) {
   hide_image_screensaver();
   viewNavigationClosePopups();
   hide_pin_popup();
+  hide_confirm_popup();
   uiManager.switchToFolder(TileConfig::rootFolderId());
   displayManager.resetActivityTimer();
   Serial.println("[Screensaver] Ended from Home Assistant: Home");

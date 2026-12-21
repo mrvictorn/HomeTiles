@@ -114,6 +114,7 @@ const cpp = String.raw`
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+using std::isfinite;
 #include <cstdio>
 #include <string>
 #include <vector>

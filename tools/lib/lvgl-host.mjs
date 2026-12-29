@@ -8,7 +8,9 @@ import {spawn, spawnSync} from 'node:child_process';
 // local firmware build (tools/build-firmware-local.ps1). `extra` adds defines a
 // test needs from the firmware's lv_conf.h (its own archive, keyed by them).
 export async function lvglHost(root, extra = []) {
-  const library = [process.env.LVGL_INCLUDE, path.join(os.homedir(), 'Documents/Arduino/lvgl-9.6.0/lvgl')]
+  const library = [process.env.LVGL_INCLUDE,
+                   path.join(os.homedir(), 'Documents/Arduino/lvgl-9.6.0/lvgl'),
+                   path.join(os.homedir(), 'Arduino/libraries/lvgl')]
     .filter(Boolean).find(p => fs.existsSync(path.join(p, 'lvgl.h')));
   const cc = ['clang', 'gcc'].find(c => spawnSync(c, ['--version']).status === 0);
   const cxx = ['clang++', 'g++'].find(c => spawnSync(c, ['--version']).status === 0);

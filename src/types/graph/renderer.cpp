@@ -14,6 +14,7 @@
 #include "src/tiles/runtime/tile_graph_days.h"
 #include "src/tiles/runtime/tile_icon_disc.h"
 #include "src/tiles/runtime/tile_icon_source.h"
+#include "src/tiles/runtime/tile_header.h"
 #include "src/tiles/runtime/tile_renderer.h"
 #include "src/tiles/runtime/tile_renderer_fonts.h"
 #include "src/tiles/runtime/tile_renderer_shared.h"
@@ -35,6 +36,7 @@ constexpr int32_t kChartNone = 0x7FFFFFFF;
 struct SeriesView {
   graph_series::Series spec;
   lv_obj_t* legend = nullptr;
+  lv_obj_t* value = nullptr;
   lv_obj_t* unit = nullptr;
   lv_chart_series_t* line = nullptr;
   std::vector<float> raw;
@@ -112,53 +114,46 @@ void format_value(float value, bool known, char* out, size_t out_size) {
 void refresh_legend(View& view) {
   for (size_t i = 0; i < view.count; ++i) {
     SeriesView& series = view.series[i];
-    if (!series.legend) continue;
     char value[24];
     format_value(series.live, series.live_known, value, sizeof(value));
     const char* label = graph_series::display_label(series.spec);
-    char line[64];
-    if (series.unit_text[0] && series.live_known) {
-      std::snprintf(line, sizeof(line), "%s  %s %s", label, value, series.unit_text);
-    } else {
-      std::snprintf(line, sizeof(line), "%s  %s", label, value);
+    if (series.legend) {
+      lv_label_set_text(series.legend, label);
+      lv_obj_set_style_text_color(series.legend, lv_color_hex(series.spec.color), 0);
     }
-    lv_label_set_text(series.legend, line);
-    lv_obj_set_style_text_color(series.legend, lv_color_hex(series.spec.color), 0);
+    if (series.value) {
+      char line[40];
+      if (series.unit_text[0] && series.live_known) {
+        std::snprintf(line, sizeof(line), "%s %s", value, series.unit_text);
+      } else {
+        std::snprintf(line, sizeof(line), "%s", value);
+      }
+      lv_label_set_text(series.value, line);
+      lv_obj_set_style_text_color(series.value, lv_color_hex(series.spec.color), 0);
+    }
   }
 }
 
 void apply_chart(View& view) {
   if (!view.chart) return;
-  const int32_t width = lv_obj_get_content_width(view.chart);
-  const size_t target = width > 8 ? static_cast<size_t>(width / 3) : 48;
-  std::vector<int32_t> scaled[graph_series::kMaxSeries];
-  uint32_t count = 2;
-  for (size_t i = 0; i < view.count; ++i) {
-    SeriesView& series = view.series[i];
-    std::vector<float> plotted;
-    graph_history::with_live(series.raw, series.live, series.live_known, plotted);
-    std::vector<float> reduced;
-    graph_history::downsample(plotted, target, reduced);
-    graph_history::normalize(reduced, scaled[i]);
-    if (scaled[i].size() >= 2 && scaled[i].size() > count) {
-      count = static_cast<uint32_t>(scaled[i].size());
-    }
-  }
-  // One point count for the chart: setting it again would clear every series.
-  lv_chart_set_point_count(view.chart, count);
+  constexpr uint32_t kPoints = 64;
+  if (lv_chart_get_point_count(view.chart) != kPoints) lv_chart_set_point_count(view.chart, kPoints);
   for (size_t i = 0; i < view.count; ++i) {
     SeriesView& series = view.series[i];
     if (!series.line) continue;
-    if (scaled[i].size() < 2) {
+    std::vector<float> plotted;
+    graph_history::with_live(series.raw, series.live, series.live_known, plotted);
+    std::vector<float> sampled;
+    graph_history::resample(plotted, kPoints, sampled);
+    std::vector<int32_t> scaled;
+    graph_history::normalize(sampled, scaled);
+    if (scaled.size() < 2) {
       lv_chart_set_all_value(view.chart, series.line, LV_CHART_POINT_NONE);
       continue;
     }
-    for (uint32_t p = 0; p < count; ++p) {
-      if (p >= scaled[i].size() || scaled[i][p] == kChartNone) {
-        lv_chart_set_value_by_id(view.chart, series.line, p, LV_CHART_POINT_NONE);
-      } else {
-        lv_chart_set_value_by_id(view.chart, series.line, p, scaled[i][p]);
-      }
+    for (uint32_t p = 0; p < kPoints; ++p) {
+      const int32_t point = p < scaled.size() ? scaled[p] : kChartNone;
+      lv_chart_set_value_by_id(view.chart, series.line, p, point == kChartNone ? LV_CHART_POINT_NONE : point);
     }
   }
   lv_chart_refresh(view.chart);
@@ -180,7 +175,7 @@ void refresh_view(View& view) {
       if (!values.empty()) series.raw.swap(values);
     }
   }
-  apply_chart(view);
+  if (view.chart) apply_chart(view);
   refresh_legend(view);
 }
 
@@ -242,6 +237,8 @@ lv_obj_t* render_graph_tile(lv_obj_t* parent, int col, int row, const Tile& tile
     ++view->count;
   }
 
+  lv_obj_set_style_pad_all(card, 0, 0);
+
   lv_obj_t* icon = nullptr;
   if (!isMdiIconDisabled(tile.icon_name) && FONT_MDI_ICONS) {
     String glyph = getMdiChar(normalizeMdiIconName(tile.icon_name.length() ? tile.icon_name : String("chart-line")));
@@ -254,60 +251,67 @@ lv_obj_t* render_graph_tile(lv_obj_t* parent, int col, int row, const Tile& tile
     }
   }
 
-  view->title = lv_label_create(card);
-  if (view->title) {
-    const String title = tile.title.length() ? tile.title : String(tr().tile_type_graph);
-    hometiles_title::set(view->title, title.c_str());
-    set_label_style(view->title, lv_color_hex(ui_theme::text()), tile_text_size::title_font(tile));
-    lv_label_set_long_mode(view->title, LV_LABEL_LONG_CLIP);
-    lv_obj_set_width(view->title, LV_PCT(70));
-    lv_obj_align(view->title, LV_ALIGN_TOP_LEFT, icon ? 36 : 4, 2);
-  }
+  const String title = tile.title.length() ? tile.title : String(tr().tile_type_graph);
+  view->title = tile_header::corner_title(card, tile, title.c_str());
 
   const float span_w = tile.span_w < 1.0f ? 1.0f : tile.span_w;
   const float span_h = tile.span_h < 1.0f ? 1.0f : tile.span_h;
   const int card_w = tile_geometry::extent(tile.col, span_w, GRID_CELL_W, GRID_GAP);
   const int card_h = tile_geometry::extent(tile.row, span_h, GRID_CELL_H, GRID_GAP);
-  const bool wide = span_w >= 1.5f;
-  const int legend_top = 28;
-  const int legend_row = lv_font_get_line_height(&ui_font_16) + 1;
-  const int series_w = view->count ? (card_w - 8) / static_cast<int>(view->count) : card_w - 8;
+  const bool mini = span_w < 1.5f && span_h < 1.5f;
+  const int inset = tile_icon_disc::inset();
+  const int icon_width =
+      FONT_MDI_ICONS ? lv_font_get_glyph_width(FONT_MDI_ICONS, tile_icon_disc::kMdiReferenceGlyph, 0) : 0;
+  const int disc = tile_icon_disc::header_diameter(icon_width);
+  const int rows_top = inset + disc + 6;
+  const lv_font_t* value_font = mini ? &ui_font_20 : &ui_font_16;
+  const int row_h = lv_font_get_line_height(value_font) + 2;
+  const int label_w = mini ? 46 : 36;
   for (size_t i = 0; i < view->count; ++i) {
+    const int y = rows_top + static_cast<int>(i) * row_h;
     lv_obj_t* legend = lv_label_create(card);
+    lv_obj_t* value = lv_label_create(card);
     view->series[i].legend = legend;
-    if (!legend) continue;
-    set_label_style(legend, lv_color_hex(view->series[i].spec.color), &ui_font_16);
-    lv_label_set_long_mode(legend, LV_LABEL_LONG_CLIP);
-    if (wide) {
-      lv_obj_set_width(legend, series_w > 24 ? series_w - 2 : 24);
-      lv_obj_align(legend, LV_ALIGN_TOP_LEFT, 4 + static_cast<int>(i) * series_w, legend_top);
-    } else {
-      lv_obj_set_width(legend, card_w > 12 ? card_w - 8 : 24);
-      lv_obj_align(legend, LV_ALIGN_TOP_LEFT, 4, legend_top + static_cast<int>(i) * legend_row);
+    view->series[i].value = value;
+    if (legend) {
+      set_label_style(legend, lv_color_hex(view->series[i].spec.color), value_font);
+      lv_label_set_long_mode(legend, LV_LABEL_LONG_CLIP);
+      lv_obj_set_width(legend, label_w);
+      lv_obj_set_pos(legend, 8, y);
+    }
+    if (value) {
+      set_label_style(value, lv_color_hex(view->series[i].spec.color), value_font);
+      lv_label_set_long_mode(value, LV_LABEL_LONG_CLIP);
+      lv_obj_set_style_text_align(value, LV_TEXT_ALIGN_RIGHT, 0);
+      lv_obj_set_width(value, card_w > label_w + 20 ? card_w - label_w - 16 : 40);
+      lv_obj_set_pos(value, 8 + label_w, y);
     }
   }
 
-  const int chart_top = legend_top + (wide ? legend_row + 2 : static_cast<int>(view->count) * legend_row + 2);
-  const int chart_h = card_h - chart_top - 4;
-  view->chart = lv_chart_create(card);
-  if (view->chart) {
-    lv_obj_remove_flag(view->chart, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_remove_flag(view->chart, LV_OBJ_FLAG_SCROLLABLE);
-    lv_chart_set_type(view->chart, LV_CHART_TYPE_LINE);
-    lv_chart_set_point_count(view->chart, 48);
-    lv_chart_set_div_line_count(view->chart, 0, 0);
-    lv_chart_set_range(view->chart, LV_CHART_AXIS_PRIMARY_Y, 0, 1000);
-    lv_obj_set_style_bg_opa(view->chart, LV_OPA_TRANSP, LV_PART_MAIN);
-    lv_obj_set_style_border_width(view->chart, 0, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(view->chart, 2, LV_PART_MAIN);
-    lv_obj_set_style_line_width(view->chart, 2, LV_PART_ITEMS);
-    lv_obj_set_style_size(view->chart, 0, 0, LV_PART_INDICATOR);
-    lv_obj_set_pos(view->chart, 2, chart_top);
-    lv_obj_set_size(view->chart, card_w > 8 ? card_w - 4 : 8, chart_h > 16 ? chart_h : 16);
-    for (size_t i = 0; i < view->count; ++i) {
-      view->series[i].line =
-          lv_chart_add_series(view->chart, lv_color_hex(view->series[i].spec.color), LV_CHART_AXIS_PRIMARY_Y);
-      if (view->series[i].line) lv_chart_set_all_value(view->chart, view->series[i].line, LV_CHART_POINT_NONE);
+  // A 1x1 tile shows the three readings only. The chart lives in the popup.
+  if (!mini) {
+    const int chart_top = rows_top + static_cast<int>(view->count) * row_h + 4;
+    const int chart_h = card_h - chart_top - 4;
+    view->chart = lv_chart_create(card);
+    if (view->chart) {
+      lv_obj_remove_flag(view->chart, LV_OBJ_FLAG_CLICKABLE);
+      lv_obj_remove_flag(view->chart, LV_OBJ_FLAG_SCROLLABLE);
+      lv_chart_set_type(view->chart, LV_CHART_TYPE_LINE);
+      lv_chart_set_point_count(view->chart, 64);
+      lv_chart_set_div_line_count(view->chart, 0, 0);
+      lv_chart_set_range(view->chart, LV_CHART_AXIS_PRIMARY_Y, 0, 1000);
+      lv_obj_set_style_bg_opa(view->chart, LV_OPA_TRANSP, LV_PART_MAIN);
+      lv_obj_set_style_border_width(view->chart, 0, LV_PART_MAIN);
+      lv_obj_set_style_pad_all(view->chart, 2, LV_PART_MAIN);
+      lv_obj_set_style_line_width(view->chart, 2, LV_PART_ITEMS);
+      lv_obj_set_style_size(view->chart, 0, 0, LV_PART_INDICATOR);
+      lv_obj_set_pos(view->chart, 2, chart_top);
+      lv_obj_set_size(view->chart, card_w > 8 ? card_w - 4 : 8, chart_h > 16 ? chart_h : 16);
+      for (size_t i = 0; i < view->count; ++i) {
+        view->series[i].line =
+            lv_chart_add_series(view->chart, lv_color_hex(view->series[i].spec.color), LV_CHART_AXIS_PRIMARY_Y);
+        if (view->series[i].line) lv_chart_set_all_value(view->chart, view->series[i].line, LV_CHART_POINT_NONE);
+      }
     }
   }
 

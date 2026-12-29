@@ -95,6 +95,7 @@ public:
   void handleGetSdImages();
   void handleCreateScreenshot();
   void handleDownloadScreenshot();
+  void handleGetScreenshot();
   void handlePrepareOtaUpload();
   void handleOtaUpdate();
   void handleOtaRawUpdate();

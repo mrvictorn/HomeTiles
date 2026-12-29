@@ -99,6 +99,8 @@ inline void fill_gaps(std::vector<float>& values) {
   }
 }
 
+// Keep the last finite sample of each bucket so a midnight counter reset
+// stays a step instead of being averaged into a slope.
 inline void downsample(const std::vector<float>& in, size_t target, std::vector<float>& out) {
   out.clear();
   if (in.empty()) return;
@@ -112,19 +114,39 @@ inline void downsample(const std::vector<float>& in, size_t target, std::vector<
     size_t to = (j + 1) * in.size() / target;
     if (to <= from) to = from + 1;
     if (to > in.size()) to = in.size();
-    double sum = 0;
-    size_t count = 0;
+    float last = NAN;
     for (size_t i = from; i < to; ++i) {
-      if (!std::isfinite(in[i])) continue;
-      sum += in[i];
-      ++count;
+      if (std::isfinite(in[i])) last = in[i];
     }
-    out[j] = count ? static_cast<float>(sum / static_cast<double>(count)) : NAN;
+    out[j] = last;
   }
 }
 
-// Map one series onto 0..1000 from its own min and max. A flat series sits
-// in the middle. Missing points stay LV-style gaps as NAN.
+// Stretch or shrink a series onto a fixed chart point count. A single
+// sample becomes a flat pair so the chart can draw it.
+inline void resample(const std::vector<float>& in, size_t target, std::vector<float>& out) {
+  out.clear();
+  if (target < 2) target = 2;
+  if (in.empty()) return;
+  if (in.size() == 1) {
+    out.assign(target, in[0]);
+    return;
+  }
+  if (in.size() == target) {
+    out = in;
+    return;
+  }
+  out.resize(target);
+  for (size_t j = 0; j < target; ++j) {
+    const size_t index = j * (in.size() - 1) / (target - 1);
+    out[j] = in[index];
+  }
+}
+
+// Map one series onto 0..1000 from zero (or a negative minimum) up to the
+// data maximum plus a little headroom. Zero sits on the chart baseline.
+// A flat series stays on that baseline when it is zero, otherwise on its
+// own level. Missing points stay LV-style gaps.
 inline void normalize(const std::vector<float>& in, std::vector<int32_t>& out) {
   out.assign(in.size(), 0);
   float lo = 0;
@@ -133,21 +155,19 @@ inline void normalize(const std::vector<float>& in, std::vector<int32_t>& out) {
   for (float value : in) {
     if (!std::isfinite(value)) continue;
     if (!any) {
-      lo = hi = value;
+      hi = value;
       any = true;
-    } else {
-      if (value < lo) lo = value;
-      if (value > hi) hi = value;
+    } else if (value > hi) {
+      hi = value;
     }
+    if (value < lo) lo = value;
   }
+  if (any && hi <= lo) hi = lo + 1.0f;
+  else if (any) hi = lo + (hi - lo) * 1.08f;
   const float span = hi - lo;
   for (size_t i = 0; i < in.size(); ++i) {
-    if (!std::isfinite(in[i]) || !any) {
+    if (!std::isfinite(in[i]) || !any || span <= 0.0f) {
       out[i] = 0x7FFFFFFF;  // caller maps to LV_CHART_POINT_NONE
-      continue;
-    }
-    if (span <= 0.0f) {
-      out[i] = 500;
       continue;
     }
     float t = (in[i] - lo) / span;

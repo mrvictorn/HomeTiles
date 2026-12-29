@@ -1,5 +1,6 @@
 #include "src/web/server/web_admin.h"
 #include "src/web/server/web_admin_utils.h"
+#include "src/core/display/display_manager.h"
 #include "src/core/diagnostics/crash_log.h"
 #include "src/core/firmware/firmware_version.h"
 #include "src/devices/guition_esp32_4848s040/s3_diagnostics.h"
@@ -372,6 +373,137 @@ void WebAdminServer::handleCreateScreenshot() {
   appendJsonEscaped(json, kScreenshotPath);
   json += "\"}";
   sendChunkedResponse(server, 200, "application/json", json);
+}
+
+namespace {
+
+bool g_screenshot_busy = false;
+
+void writeLe16(uint8_t* out, uint16_t value) {
+  out[0] = static_cast<uint8_t>(value);
+  out[1] = static_cast<uint8_t>(value >> 8);
+}
+
+void writeLe32(uint8_t* out, uint32_t value) {
+  out[0] = static_cast<uint8_t>(value);
+  out[1] = static_cast<uint8_t>(value >> 8);
+  out[2] = static_cast<uint8_t>(value >> 16);
+  out[3] = static_cast<uint8_t>(value >> 24);
+}
+
+// RGB565 snapshot to a 24-bit BMP in PSRAM. Caller frees the buffer.
+bool encodeScreenshotBmp(const lv_draw_buf_t* draw_buf, uint8_t*& bmp, size_t& bmp_size, String& error) {
+  bmp = nullptr;
+  bmp_size = 0;
+  if (!draw_buf || !draw_buf->data || draw_buf->header.cf != LV_COLOR_FORMAT_RGB565) {
+    error = "Unsupported screenshot color format";
+    return false;
+  }
+  const int32_t width = draw_buf->header.w;
+  const int32_t height = draw_buf->header.h;
+  if (width <= 0 || height <= 0) {
+    error = "Invalid screenshot size";
+    return false;
+  }
+  const uint32_t row_stride = (static_cast<uint32_t>(width) * 3u + 3u) & ~3u;
+  const uint32_t pixel_bytes = row_stride * static_cast<uint32_t>(height);
+  bmp_size = 54u + pixel_bytes;
+  bmp = static_cast<uint8_t*>(heap_caps_malloc(bmp_size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+  if (!bmp) {
+    error = "Screenshot buffer allocation failed";
+    bmp_size = 0;
+    return false;
+  }
+  memset(bmp, 0, 54);
+  bmp[0] = 'B';
+  bmp[1] = 'M';
+  writeLe32(bmp + 2, static_cast<uint32_t>(bmp_size));
+  writeLe32(bmp + 10, 54);
+  writeLe32(bmp + 14, 40);
+  writeLe32(bmp + 18, static_cast<uint32_t>(width));
+  writeLe32(bmp + 22, static_cast<uint32_t>(height));
+  writeLe16(bmp + 26, 1);
+  writeLe16(bmp + 28, 24);
+  writeLe32(bmp + 34, pixel_bytes);
+  const uint32_t src_stride = draw_buf->header.stride;
+  for (int32_t y = 0; y < height; ++y) {
+    const uint8_t* src = draw_buf->data + static_cast<size_t>(height - 1 - y) * src_stride;
+    uint8_t* dst = bmp + 54 + static_cast<size_t>(y) * row_stride;
+    for (int32_t x = 0; x < width; ++x) {
+      const uint16_t pixel = static_cast<uint16_t>(src[x * 2] | (src[x * 2 + 1] << 8));
+      dst[x * 3 + 0] = static_cast<uint8_t>((pixel & 0x1Fu) * 255u / 31u);
+      dst[x * 3 + 1] = static_cast<uint8_t>(((pixel >> 5) & 0x3Fu) * 255u / 63u);
+      dst[x * 3 + 2] = static_cast<uint8_t>(((pixel >> 11) & 0x1Fu) * 255u / 31u);
+    }
+  }
+  return true;
+}
+
+lv_draw_buf_t* captureUiSnapshot(String& error) {
+  lv_display_t* disp = displayManager.getDisplay();
+  lv_obj_t* screen = lv_screen_active();
+  if (!disp || !screen) {
+    error = "Display not ready";
+    return nullptr;
+  }
+  lv_refr_now(disp);
+  Device::displayWaitDisplay();
+  lv_area_t screen_area;
+  getSnapshotAreaForObject(screen, screen_area);
+  lv_draw_buf_t* draw_buf = lv_snapshot_take(screen, LV_COLOR_FORMAT_RGB565);
+  if (!draw_buf) {
+    error = "LVGL snapshot failed";
+    return nullptr;
+  }
+  for (lv_obj_t* layer : {lv_display_get_layer_top(disp), lv_display_get_layer_sys(disp)}) {
+    if (!layer || !hasVisibleDirectChildren(layer)) continue;
+    lv_area_t layer_area;
+    getSnapshotAreaForObject(layer, layer_area);
+    lv_draw_buf_t* overlay_buf = lv_snapshot_take(layer, LV_COLOR_FORMAT_ARGB8888);
+    if (!overlay_buf) {
+      lv_draw_buf_destroy(draw_buf);
+      error = "Popup overlay snapshot failed";
+      return nullptr;
+    }
+    const bool blended = blendArgb8888OverRgb565(draw_buf, screen_area, overlay_buf, layer_area, error);
+    lv_draw_buf_destroy(overlay_buf);
+    if (!blended) {
+      lv_draw_buf_destroy(draw_buf);
+      return nullptr;
+    }
+  }
+  return draw_buf;
+}
+
+}  // namespace
+
+void WebAdminServer::handleGetScreenshot() {
+  if (g_screenshot_busy) {
+    server.send(409, "application/json", "{\"success\":false,\"error\":\"Screenshot already in progress\"}");
+    return;
+  }
+  g_screenshot_busy = true;
+  String error;
+  lv_draw_buf_t* draw_buf = captureUiSnapshot(error);
+  uint8_t* bmp = nullptr;
+  size_t bmp_size = 0;
+  const bool encoded = draw_buf && encodeScreenshotBmp(draw_buf, bmp, bmp_size, error);
+  if (draw_buf) lv_draw_buf_destroy(draw_buf);
+  if (!encoded || !bmp) {
+    if (bmp) heap_caps_free(bmp);
+    g_screenshot_busy = false;
+    String json = "{\"success\":false,\"error\":\"";
+    appendJsonEscaped(json, error.length() ? error : String("Screenshot failed"));
+    json += "\"}";
+    server.send(500, "application/json", json);
+    return;
+  }
+  server.sendHeader("Cache-Control", "no-store");
+  server.setContentLength(bmp_size);
+  server.send(200, "image/bmp", "");
+  server.client().write(bmp, bmp_size);
+  heap_caps_free(bmp);
+  g_screenshot_busy = false;
 }
 
 void WebAdminServer::handleDownloadScreenshot() {

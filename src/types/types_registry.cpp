@@ -26,6 +26,7 @@
 #include "src/types/camera/renderer.h"
 #include "src/types/pixelanim/renderer.h"
 #include "src/types/timer/renderer.h"
+#include "src/types/graph/renderer.h"
 
 #include "src/types/clock/web_handler.h"
 #include "src/types/navigate/web_handler.h"
@@ -48,6 +49,7 @@
 #include "src/types/calendar/calendar_tile.h"
 #include "src/types/calendar/web.h"
 #include "src/types/timer/web_handler.h"
+#include "src/types/graph/web_handler.h"
 
 #include "src/types/clock/web_html.h"
 #include "src/types/navigate/web_html.h"
@@ -68,6 +70,7 @@
 #include "src/types/camera/web_html.h"
 #include "src/types/pixelanim/web_html.h"
 #include "src/types/timer/web_html.h"
+#include "src/types/graph/web_html.h"
 #include "src/types/settings/web_html.h"
 
 #include "src/types/clock/web_scripts.h"
@@ -89,6 +92,7 @@
 #include "src/types/camera/web_scripts.h"
 #include "src/types/pixelanim/web_scripts.h"
 #include "src/types/timer/web_scripts.h"
+#include "src/types/graph/web_scripts.h"
 #include "src/types/settings/web_scripts.h"
 #include "src/web/server/render/tile_icon_colors_html.h"
 
@@ -111,6 +115,7 @@
 #include "src/types/camera/web_styles.h"
 #include "src/types/pixelanim/web_styles.h"
 #include "src/types/timer/web_styles.h"
+#include "src/types/graph/web_styles.h"
 #include "src/types/settings/web_styles.h"
 
 #include "src/types/device/device_tile.h"
@@ -413,6 +418,18 @@ bool apply_timer_wrapper(WebServer& server, Tile& tile, const TileTypeApplyConte
 }
 void append_timer_fields_wrapper(String& html, const TileTypeWebContext& ctx) {
   append_timer_fields_html(html, safeString(ctx.tab_id));
+}
+
+lv_obj_t* render_graph_wrapper(lv_obj_t* parent, int col, int row, const Tile& tile, uint8_t index, GridType grid,
+                               scene_publish_cb_t) {
+  return render_graph_tile(parent, col, row, tile, index, grid);
+}
+bool apply_graph_wrapper(WebServer& server, Tile& tile, const TileTypeApplyContext&) {
+  apply_graph_fields_from_request(server, tile);
+  return true;
+}
+void append_graph_fields_wrapper(String& html, const TileTypeWebContext& ctx) {
+  append_graph_fields_html(html, safeString(ctx.tab_id));
 }
 
 bool apply_weather_wrapper(WebServer& server, Tile& tile, const TileTypeApplyContext&) {
@@ -975,6 +992,24 @@ const TileTypeDescriptor kTileTypes[] = {
     append_timer_scripts
   },
   {
+    TILE_GRAPH,
+    "Graph",
+    "graph",
+    "graph",
+    "graph",
+    nullptr,
+    "loadGraphFields",
+    "saveGraphFields",
+    "resetGraphFields",
+    0x2A2A2A,
+    false,
+    render_graph_wrapper,
+    apply_graph_wrapper,
+    append_graph_fields_wrapper,
+    append_graph_styles,
+    append_graph_scripts
+  },
+  {
     TILE_SETTINGS,
     "Settings",
     "navigate",
@@ -1114,6 +1149,7 @@ static const char* localized_tile_type_label(const TileTypeDescriptor& entry) {
     case TILE_CLOCK: return tr.tile_type_clock;
     case TILE_TEXT: return tr.tile_type_text;
     case TILE_TIMER: return tr.timer_default_name;
+    case TILE_GRAPH: return tr.tile_type_graph;
     case TILE_SETTINGS: return tr.tile_type_settings;
     case TILE_BACK: return tr.tile_type_back;
     default: return entry.label;

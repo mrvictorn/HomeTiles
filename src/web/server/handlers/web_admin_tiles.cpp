@@ -49,7 +49,13 @@ static String dynamicMqttEntityForTile(const Tile& tile) {
   const String sensors = weatherSensorsRecord(tile);
   if (sensors.length()) entity += "|" + sensors;
   // Power flow nodes and a Vacuum's chosen map too.
-  if (tileKeepsFlowEntities(tile.type) && tile.flow_entities.length()) entity += "|" + tile.flow_entities;
+  if (tile.type == TILE_GRAPH && tile.flow_entities.length()) {
+    char entities[graph_series::kMaxRecord];
+    graph_series::entity_lines(tile.flow_entities.c_str(), entities, sizeof(entities));
+    if (entities[0]) entity += "|" + String(entities);
+  } else if (tileKeepsFlowEntities(tile.type) && tile.flow_entities.length()) {
+    entity += "|" + tile.flow_entities;
+  }
   return entity;
 }
 
@@ -530,6 +536,26 @@ void WebAdminServer::handleGetTiles() {
       out += ",\"vacuum_map\":\"";
       appendJsonEscaped(out, tile.flow_entities);
       out += "\"";
+    }
+    if (tile.type == TILE_GRAPH) {
+      out += ",\"graph_entities\":\"";
+      appendJsonEscaped(out, tile.flow_entities);
+      out += "\",\"flow_entities\":\"";
+      appendJsonEscaped(out, tile.flow_entities);
+      out += "\"";
+      graph_series::Series series[graph_series::kMaxSeries];
+      graph_series::parse(tile.flow_entities.c_str(), series, graph_series::kMaxSeries);
+      for (size_t s = 0; s < graph_series::kMaxSeries; ++s) {
+        char color[8];
+        graph_series::format_color(series[s].color, color, sizeof(color));
+        out += ",\"graph_entity_" + String(static_cast<unsigned>(s + 1)) + "\":\"";
+        appendJsonEscaped(out, series[s].entity);
+        out += "\",\"graph_label_" + String(static_cast<unsigned>(s + 1)) + "\":\"";
+        appendJsonEscaped(out, series[s].label);
+        out += "\",\"graph_color_" + String(static_cast<unsigned>(s + 1)) + "\":\"#";
+        out += color;
+        out += "\"";
+      }
     }
     out += ",\"bg_color\":";
     out += String(tile.bg_color);

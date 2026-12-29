@@ -82,8 +82,9 @@ for (const [, name, body] of tables) {
   const values = [...body.matchAll(/^\s+"((?:[^"\\]|\\.)*)",?\s*(?:\/\/.*)?$/gm)].map((match) => match[1]);
   // Counted from the table's end: the Display page's Advanced texts follow
   // them (2026-12-16).
-  // 20 confirmation and text-size strings follow the Display page texts.
-  const later = fields.indexOf('settings_popup_close') - timerIndex - 1 + 20;
+  // 20 confirmation and text-size strings, then 6 Graph tile strings, follow
+  // the Display page texts.
+  const later = fields.indexOf('settings_popup_close') - timerIndex - 1 + 26;
   const timer = values[values.length - 2 - later];
   const volume = values[values.length - 1 - later];
   for (const text of [timer, volume]) {

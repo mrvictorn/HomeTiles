@@ -18,6 +18,7 @@
 #include "src/ui/popups/device/device_popup.h"
 #include "src/ui/popups/vacuum/vacuum_popup.h"
 #include "src/ui/popups/calendar/calendar_popup.h"
+#include "src/ui/popups/graph/graph_popup.h"
 #include "src/ui/popups/pin/pin_popup.h"
 #include "src/ui/popups/confirm/confirm_popup.h"
 #include "src/ui/timers/timer_ui.h"
@@ -200,6 +201,7 @@ void UIManager::preloadPopups() {
   preload_device_popup();
   preload_vacuum_popup();
   preload_calendar_popup();
+  preload_graph_popup();
   preload_pin_popup();
   preload_confirm_popup();
   preload_camera_popup();

@@ -8,6 +8,7 @@
 #include "src/types/media/update_service.h"
 #include "src/types/media/media_position.h"
 #include "src/tiles/runtime/tile_graph_days.h"
+#include "src/types/graph/renderer.h"
 #include "src/types/media/renderer.h"
 #include "src/types/media/state_icon.h"
 #include "src/types/media/state_label.h"
@@ -4861,6 +4862,7 @@ static void apply_tile_graph_history(const char* target_entity, const char* payl
   String json = payload;
   String entity_id;
   if (!keep_tile_graph_day(payload, entity_id)) return;
+  graph_tile::history_arrived(entity_id.c_str(), payload);
 
   // Matching graph tiles on the shown page (TAB0, the active grid) and on
   // an open screensaver (user 2026-10-31).

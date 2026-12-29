@@ -35,7 +35,9 @@ enum TileType : uint8_t {
   TILE_POWER_FLOW = 28,
   TILE_VACUUM = 29,
   // Voice timers (types/timer): no entity, the panel's Home Assistant timers.
-  TILE_TIMER = 30
+  TILE_TIMER = 30,
+  // Multi-series line chart (types/graph): up to three sensor entities.
+  TILE_GRAPH = 31
 };
 
 static constexpr bool isRetiredTileType(TileType type) {

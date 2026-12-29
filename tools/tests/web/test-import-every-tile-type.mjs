@@ -19,7 +19,8 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const FOLDERS = {
   0: null, 1: 'sensor', 2: 'scene', 4: 'navigate', 5: 'switch', 7: null, 8: null, 9: 'clock', 10: 'text', 12: 'weather',
   14: 'energy', 15: 'media', 16: 'pixelanim', 17: 'climate', 18: 'camera', 19: 'cover', 20: 'binary_sensor', 21: 'number',
-  22: 'select', 23: 'datetime', 24: 'device', 25: 'device', 26: 'device', 27: 'calendar', 28: 'power_flow', 29: 'device', 30: 'timer'
+  22: 'select', 23: 'datetime', 24: 'device', 25: 'device', 26: 'device', 27: 'calendar', 28: 'power_flow', 29: 'device', 30: 'timer',
+  31: 'graph'
 };
 // The enum's values; a retired one keeps its number but has no tile.
 const declaration = read('src/types/tile_type.h').match(/enum TileType[^{]*\{([\s\S]*?)\};/);
@@ -37,7 +38,9 @@ const NOT_CARRIED = {
   24: ['bar_orientation', 'vacuum_every', 'vacuum_layout', 'vacuum_map'],
   25: ['bar_orientation', 'vacuum_every', 'vacuum_layout', 'vacuum_map'],
   26: ['vacuum_every', 'vacuum_layout', 'vacuum_map'],
-  29: ['bar_orientation']
+  29: ['bar_orientation'],
+  // The Graph handler also accepts the sidecar under its storage name.
+  31: ['flow_entities']
 };
 
 const handlerFields = folder => {

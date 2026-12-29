@@ -12,6 +12,7 @@
 #include "src/ui/tabs/tiles/tab_tiles_unified.h"
 #include "src/ui/screensaver/screensaver_config.h"
 #include "src/ui/popups/sensor/sensor_popup.h"
+#include "src/ui/popups/graph/graph_popup.h"
 #include "src/ui/popups/camera/camera_popup.h"
 #include "src/ui/screensaver/image_screensaver.h"
 #include "src/video/camera_geometry.h"
@@ -495,6 +496,7 @@ static bool replay_history_response(const char* entity_id, uint16_t hours,
                 static_cast<unsigned long>((millis() - entry->stored_ms) / 1000));
   queue_sensor_popup_history(nullptr, entry->payload, entry->length);
   queue_tile_graph_history(nullptr, entry->payload, entry->length);
+  queue_graph_popup_history(nullptr, entry->payload, entry->length);
   return true;
 }
 
@@ -616,6 +618,7 @@ static bool queue_history_fallback_for_entity(const char* entity_id,
       if (local_payload.length()) {
         queue_sensor_popup_history(entity_id, local_payload.c_str(), local_payload.length());
         queue_tile_graph_history(entity_id, local_payload.c_str(), local_payload.length());
+        queue_graph_popup_history(entity_id, local_payload.c_str(), local_payload.length());
         Serial.printf("[History] %s -> local history for %s (%u points, %uh/%umin)\n",
                       reason ? reason : "Fallback", entity_id, points, hours, period_minutes);
       }
@@ -623,6 +626,7 @@ static bool queue_history_fallback_for_entity(const char* entity_id,
       String empty_payload = build_empty_history_payload(entity_id, hours, period_minutes, points);
       queue_sensor_popup_history(entity_id, empty_payload.c_str(), empty_payload.length());
       queue_tile_graph_history(entity_id, empty_payload.c_str(), empty_payload.length());
+      queue_graph_popup_history(entity_id, empty_payload.c_str(), empty_payload.length());
       Serial.printf("[History] %s -> invalid time, empty history for %s\n",
                     reason ? reason : "Fallback", entity_id);
     }
@@ -633,6 +637,7 @@ static bool queue_history_fallback_for_entity(const char* entity_id,
     String empty_payload = build_empty_history_payload(entity_id, hours, period_minutes, points);
     queue_sensor_popup_history(entity_id, empty_payload.c_str(), empty_payload.length());
     queue_tile_graph_history(entity_id, empty_payload.c_str(), empty_payload.length());
+    queue_graph_popup_history(entity_id, empty_payload.c_str(), empty_payload.length());
     Serial.printf("[History] %s -> internal history for %s is empty\n",
                   reason ? reason : "Fallback", entity_id);
     return true;
@@ -2351,6 +2356,7 @@ static void processMqttMessage(char* topic, uint8_t* payload, unsigned int lengt
     queue_sensor_popup_history(nullptr, large_buf, copy_len);
     if (!is_discrete) {
       queue_tile_graph_history(nullptr, large_buf, copy_len);
+      queue_graph_popup_history(nullptr, large_buf, copy_len);
     }
     return;
   }

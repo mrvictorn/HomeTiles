@@ -55,6 +55,7 @@ brightness-6
 brightness-7
 calendar-blank-outline
 camera
+chart-line
 cancel
 card
 cellphone-wireless
@@ -120,6 +121,7 @@ garage-open
 gate
 gate-open
 github
+graph
 grid
 group
 hail

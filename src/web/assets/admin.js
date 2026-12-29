@@ -5724,6 +5724,17 @@ async function saveGestureEdge(select) {
       const seconds = Number(snapshot.timer_length);
       tile.sensor_gauge_min = Number.isFinite(seconds) && seconds > 0 ? Math.min(Math.floor(seconds), 24 * 3600) : 0;
     }
+    if (Number(tile.type) === 31 && snapshot) {
+      if (Object.prototype.hasOwnProperty.call(snapshot, 'graph_entities')) {
+        tile.graph_entities = snapshot.graph_entities || '';
+        tile.flow_entities = tile.graph_entities;
+      }
+      for (let i = 1; i <= 3; ++i) {
+        for (const key of ['graph_entity_', 'graph_label_', 'graph_color_']) {
+          if (Object.prototype.hasOwnProperty.call(snapshot, key + i)) tile[key + i] = snapshot[key + i] || '';
+        }
+      }
+    }
     if (snapshot && (Object.prototype.hasOwnProperty.call(snapshot, 'clock_show_time') || Object.prototype.hasOwnProperty.call(snapshot, 'clock_show_date'))) {
       let flags = 0;
       if (String(snapshot.clock_show_time || '0') === '1') flags |= 1;
@@ -9184,6 +9195,20 @@ async function saveGestureEdge(select) {
         updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
       });
     }
+    // Graph tile series: entity, label and colour (types/graph/admin.js).
+    for (let i = 1; i <= 3; ++i) {
+      for (const field of ['_graph_entity_' + i, '_graph_label_' + i, '_graph_color_' + i]) {
+        const eventName = field.indexOf('_graph_label_') === 0 ? 'input' : 'change';
+        bindLive(document.getElementById(prefix + field), eventName, 'graph' + field, () => {
+          updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
+        });
+        if (eventName !== 'input') {
+          bindLive(document.getElementById(prefix + field), 'input', 'graph' + field + 'Input', () => {
+            updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
+          });
+        }
+      }
+    }
     bindLive(energyUnitInput, 'input', 'energyUnit', () => { updateEnergyValuePreview(tab); updateDraft(tab); scheduleAutoSave(tab); });
     bindLive(energyDecimalsInput, 'input', 'energyDecimals', () => { updateEnergyValuePreview(tab); updateDraft(tab); scheduleAutoSave(tab); });
     bindLive(energyValueFontSelect, 'change', 'energyValueFont', () => { updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab); });
@@ -9917,11 +9942,26 @@ async function saveGestureEdge(select) {
 
     if (previewKind === 'switch') html += switchPreviewExtraHtml(switchStyle, halfHeight);
     if (previewKind === 'timer_tile') html += timerPreviewHtml(title, timerSeconds, tileId + '-title');
+    if (previewKind === 'graph' && typeof graphPreviewHtml === 'function') {
+      html += graphPreviewHtml({
+        graph_entities: typeof graphRecordFromInputs === 'function' ? graphRecordFromInputs(tab) : '',
+        graph_entity_1: document.getElementById(prefix + '_graph_entity_1')?.value || '',
+        graph_entity_2: document.getElementById(prefix + '_graph_entity_2')?.value || '',
+        graph_entity_3: document.getElementById(prefix + '_graph_entity_3')?.value || '',
+        graph_label_1: document.getElementById(prefix + '_graph_label_1')?.value || '',
+        graph_label_2: document.getElementById(prefix + '_graph_label_2')?.value || '',
+        graph_label_3: document.getElementById(prefix + '_graph_label_3')?.value || '',
+        graph_color_1: document.getElementById(prefix + '_graph_color_1')?.value || '',
+        graph_color_2: document.getElementById(prefix + '_graph_color_2')?.value || '',
+        graph_color_3: document.getElementById(prefix + '_graph_color_3')?.value || ''
+      }, sensorMetaCache);
+    }
 
     html += getTileResizeHandlesHtml(type);
     // A title or icon moves the clock down (clock/renderer.cpp).
     if (type === '9') tileElem.classList.toggle('clock-has-header', !!(displayTitle || iconName));
     tileElem.innerHTML = html;
+    tileElem.classList.toggle('graph-tile', previewKind === 'graph');
     if (previewKind === 'weather') {
       const iconRecord = typeof collectIconColorRecord === 'function' ? collectIconColorRecord(prefix) : '';
       applyWeatherPreview(tileElem, applyWeatherSensorOverrides(parseWeatherPreviewPayload(
@@ -11698,6 +11738,16 @@ async function saveGestureEdge(select) {
     } else if (safeType === 30) {
       // The Timer's preset length in seconds (types/timer/web_handler.cpp).
       fd.append('timer_length', Number(tile.sensor_gauge_min) > 0 ? String(Math.floor(Number(tile.sensor_gauge_min))) : '0');
+    } else if (safeType === 31) {
+      fd.append('graph_entities', tile.graph_entities || tile.flow_entities || '');
+      for (let i = 1; i <= 3; ++i) {
+        fd.append('graph_entity_' + i, tile['graph_entity_' + i] || '');
+        fd.append('graph_label_' + i, tile['graph_label_' + i] || '');
+        fd.append('graph_color_' + i, tile['graph_color_' + i] || '');
+      }
+      if (tile.popup_open_mode !== undefined && tile.popup_open_mode !== null) {
+        fd.append('popup_open_mode', tile.popup_open_mode);
+      }
     } else if (safeType === 12) {
       fd.append('weather_entity', tile.sensor_entity || tile.weather_entity || '');
       fd.append('weather_temperature_sensor', tile.weather_temperature_sensor || '');
@@ -12935,12 +12985,16 @@ async function saveGestureEdge(select) {
       if (previewKind === 'timer_tile') {
         html += timerPreviewHtml(displayTitle, tile.sensor_gauge_min, tab + '-tile-' + index + '-title');
       }
+      if (previewKind === 'graph' && typeof graphPreviewHtml === 'function') {
+        html += graphPreviewHtml(tile, sensorMeta);
+      }
       html += getTileResizeHandlesHtml(typeValue);
       // A media tile's shown artwork survives the re-render; applyMediaPreview
       // keeps it when it is still the same picture.
       const keptCover = previewKind === 'media'
         ? el.querySelector(':scope > .media-preview-cover:not([hidden])') : null;
       el.innerHTML = html;
+      el.classList.toggle('graph-tile', previewKind === 'graph');
       if (keptCover) el.appendChild(keptCover);
       if (previewKind === 'weather') {
         applyWeatherPreview(el, applyWeatherSensorOverrides(parseWeatherPreviewPayload(
@@ -26423,6 +26477,160 @@ function getClockPreviewLanguage() {
     html += '<div class="tile-value tile-switch-state">' + escapeHtml(timerLengthText(seconds)) + '</div>';
     return html + '<div class="tile-switch"><i class="mdi mdi-play"></i><span>' +
       escapeHtml(timerPreviewText('start', 'Start')) + '</span></div>';
+  }
+  // Graph tile (types/graph, type 31): up to three sensor series, each with
+  // an optional label and a line colour. The stored record is Tile::flow_entities
+  // (graph_entities), one line per series: entity, label, RRGGBB.
+  const GRAPH_TILE_TYPE = 31;
+  const GRAPH_SERIES_COUNT = 3;
+  const GRAPH_DEFAULT_COLORS = ['#F5A524', '#3DDC97', '#4C8DFF'];
+
+  function graphFieldIds(index) {
+    const n = index + 1;
+    return {
+      entity: '_graph_entity_' + n,
+      label: '_graph_label_' + n,
+      color: '_graph_color_' + n
+    };
+  }
+
+  function graphDefaultColor(index) {
+    return GRAPH_DEFAULT_COLORS[index] || GRAPH_DEFAULT_COLORS[0];
+  }
+
+  function graphNormalizeColor(value, index) {
+    const text = String(value || '').trim().replace(/^#/, '');
+    return /^[0-9a-fA-F]{6}$/.test(text) ? ('#' + text.toUpperCase()) : graphDefaultColor(index);
+  }
+
+  function graphParseRecord(record) {
+    const lines = String(record || '').split('\n');
+    const series = [];
+    for (let i = 0; i < GRAPH_SERIES_COUNT; ++i) {
+      const parts = String(lines[i] || '').split('\t');
+      series.push({
+        entity: String(parts[0] || '').trim(),
+        label: String(parts[1] || '').trim(),
+        color: graphNormalizeColor(parts[2], i)
+      });
+    }
+    return series;
+  }
+
+  function graphRecordFromInputs(tab) {
+    const series = [];
+    for (let i = 0; i < GRAPH_SERIES_COUNT; ++i) {
+      const ids = graphFieldIds(i);
+      series.push({
+        entity: String(document.getElementById(tab + ids.entity)?.value || '').trim(),
+        label: String(document.getElementById(tab + ids.label)?.value || '').trim(),
+        color: graphNormalizeColor(document.getElementById(tab + ids.color)?.value, i)
+      });
+    }
+    let last = -1;
+    series.forEach((item, i) => { if (item.entity) last = i; });
+    if (last < 0) return '';
+    return series.slice(0, last + 1).map(item => item.entity + '\t' + item.label + '\t' + item.color.replace('#', '')).join('\n');
+  }
+
+  function graphSeriesFromData(data) {
+    if (data && data.graph_entities) return graphParseRecord(data.graph_entities);
+    if (data && data.flow_entities) return graphParseRecord(data.flow_entities);
+    const series = [];
+    for (let i = 0; i < GRAPH_SERIES_COUNT; ++i) {
+      series.push({
+        entity: String(data?.['graph_entity_' + (i + 1)] || '').trim(),
+        label: String(data?.['graph_label_' + (i + 1)] || '').trim(),
+        color: graphNormalizeColor(data?.['graph_color_' + (i + 1)], i)
+      });
+    }
+    return series;
+  }
+
+  function loadGraphFields(tab, data) {
+    const series = graphSeriesFromData(data);
+    for (let i = 0; i < GRAPH_SERIES_COUNT; ++i) {
+      const ids = graphFieldIds(i);
+      const entity = document.getElementById(tab + ids.entity);
+      const label = document.getElementById(tab + ids.label);
+      const color = document.getElementById(tab + ids.color);
+      if (entity) entity.value = series[i].entity;
+      if (label) label.value = series[i].label;
+      if (color) color.value = series[i].color;
+    }
+  }
+
+  function saveGraphFields(tab, formData) {
+    formData.append('graph_entities', graphRecordFromInputs(tab));
+    for (let i = 0; i < GRAPH_SERIES_COUNT; ++i) {
+      const ids = graphFieldIds(i);
+      formData.append('graph_entity_' + (i + 1), document.getElementById(tab + ids.entity)?.value || '');
+      formData.append('graph_label_' + (i + 1), document.getElementById(tab + ids.label)?.value || '');
+      formData.append('graph_color_' + (i + 1), graphNormalizeColor(document.getElementById(tab + ids.color)?.value, i));
+    }
+  }
+
+  function resetGraphFields(tab) {
+    for (let i = 0; i < GRAPH_SERIES_COUNT; ++i) {
+      const ids = graphFieldIds(i);
+      const entity = document.getElementById(tab + ids.entity);
+      const label = document.getElementById(tab + ids.label);
+      const color = document.getElementById(tab + ids.color);
+      if (entity) entity.value = '';
+      if (label) label.value = '';
+      if (color) color.value = graphDefaultColor(i);
+    }
+  }
+
+  function graphPreviewLabel(item) {
+    if (item.label) return item.label;
+    const entity = String(item.entity || '');
+    const dot = entity.indexOf('.');
+    return dot >= 0 && entity.slice(dot + 1) ? entity.slice(dot + 1) : entity;
+  }
+
+  function graphPreviewValue(entity, sensorMeta) {
+    if (!entity) return '--';
+    const raw = sensorMeta?.values?.[entity];
+    if (raw === undefined || raw === null || raw === '') return '--';
+    const text = String(raw).trim();
+    const lower = text.toLowerCase();
+    if (lower === 'unknown' || lower === 'unavailable' || lower === 'none' || lower === 'null') return '--';
+    const unit = String(sensorMeta?.units?.[entity] || '').trim();
+    return unit ? (text + ' ' + unit) : text;
+  }
+
+  function graphPreviewHtml(tile, sensorMeta) {
+    const series = graphSeriesFromData(tile);
+    let html = '<div class="graph-tile-legend">';
+    series.forEach((item) => {
+      if (!item.entity && !item.label) return;
+      html += '<div class="graph-tile-series" style="color:' + escapeHtml(item.color) + '">' +
+        escapeHtml(graphPreviewLabel(item) + '  ' + graphPreviewValue(item.entity, sensorMeta)) +
+        '</div>';
+    });
+    html += '</div><svg class="graph-tile-chart" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true">';
+    series.forEach((item, index) => {
+      if (!item.entity) return;
+      const y = 10 + index * 8;
+      html += '<polyline fill="none" stroke="' + escapeHtml(item.color) +
+        '" stroke-width="2" points="0,' + (28 - index * 4) + ' 25,' + y + ' 50,' + (18 + index * 3) +
+        ' 75,' + (12 + index * 5) + ' 100,' + (20 - index * 2) + '"/>';
+    });
+    html += '</svg>';
+    return html;
+  }
+
+  function applyGraphPreview(tileElem, tile, sensorMeta) {
+    if (!tileElem) return;
+    tileElem.classList.add('graph-tile');
+    const title = tileElem.querySelector('.tile-title');
+    const existing = tileElem.querySelector('.graph-tile-legend');
+    if (existing) existing.remove();
+    const chart = tileElem.querySelector('.graph-tile-chart');
+    if (chart) chart.remove();
+    tileElem.insertAdjacentHTML('beforeend', graphPreviewHtml(tile || {}, sensorMeta || sensorMetaCache));
+    if (title) title.style.display = '';
   }
   function isEditablePreview(kind) { return ['number', 'select', 'datetime'].includes(kind); }
   // The preview's value as HTML: a number's unit a step smaller after it

@@ -70,7 +70,8 @@ const after = ['week_start_label', 'settings_system', 'media_tile_extras', 'medi
   'tile_text_size_default', 'tile_text_size_large', 'tile_text_size_extra', 'tile_text_size_global',
   'confirm_dialog_title', 'confirm_cancel', 'confirm_confirm', 'confirm_unnamed_tile',
   'confirm_run_fmt', 'confirm_switch_on_fmt', 'confirm_switch_off_fmt', 'confirm_turn_on_fmt',
-  'confirm_turn_off_fmt', 'confirm_lock_fmt', 'confirm_unlock_fmt', 'confirm_start_fmt'];
+  'confirm_turn_off_fmt', 'confirm_lock_fmt', 'confirm_unlock_fmt', 'confirm_start_fmt',
+  'tile_type_graph', 'graph_series_1', 'graph_series_2', 'graph_series_3', 'graph_label', 'graph_color'];
 assert.deepEqual(declared.slice(-fields.length - after.length, -after.length), fields, 'the media texts end the Strings schema');
 assert.deepEqual(declared.slice(-after.length), after);
 const i18n = read('src/core/i18n/i18n.cpp');

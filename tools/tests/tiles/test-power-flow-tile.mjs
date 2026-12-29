@@ -69,7 +69,7 @@ assert.ok(read('src/web/admin/tiles/grid-preview.js').includes('applyPowerFlowPr
 // Sensor popup); the loop redraws each marked tile once.
 const tiles = read('src/ui/tabs/tiles/tab_tiles_unified.cpp');
 assert.match(tiles, /const bool changed = cache_entity_payload\(entity_id, value\);[\s\S]{0,300}if \(grid_type == GridType::TAB0 && power_flow_entity_changed\(entity_id\)\) \{\s*const String unit = haBridgeConfig\.findSensorUnit\(entity_id\);\s*queue_sensor_popup_value\(entity_id, value, unit\.length\(\) \? unit\.c_str\(\) : nullptr\);/);
-assert.match(read('src/tiles/runtime/tile_update_service.h'), /process_media_update_queue\(drain_all \? 0 : 2\);\s*\/\/[^\n]*\n\s*process_power_flow_updates\(\);/);
+assert.match(read('src/tiles/runtime/tile_update_service.h'), /process_media_update_queue\(drain_all \? 0 : 2\);\s*\/\/[^\n]*\n\s*process_power_flow_updates\(\);\s*graph_tile::process_updates\(\);/);
 const renderer = read('src/types/power_flow/renderer.cpp');
 for (const marker of [
   // One step per display frame (60 fps, user 2026-10-24): the display's

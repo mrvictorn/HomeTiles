@@ -44,6 +44,7 @@
 #include "src/ui/popups/device/device_popup.h"
 #include "src/ui/popups/vacuum/vacuum_popup.h"
 #include "src/ui/popups/calendar/calendar_popup.h"
+#include "src/ui/popups/graph/graph_popup.h"
 #include "src/ui/popups/energy/energy_popup.h"
 #include "src/ui/popups/light/light_popup.h"
 #include "src/ui/popups/media/media_browse.h"
@@ -2590,6 +2591,7 @@ void show_media_popup(const MediaPopupInit& init) {
   hide_device_popup();
   hide_vacuum_popup();
   hide_calendar_popup();
+  hide_graph_popup();
   hide_climate_popup();
   hide_cover_popup();
   if (!init.entity_id.length()) return;

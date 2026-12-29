@@ -1121,12 +1121,16 @@
       if (previewKind === 'timer_tile') {
         html += timerPreviewHtml(displayTitle, tile.sensor_gauge_min, tab + '-tile-' + index + '-title');
       }
+      if (previewKind === 'graph' && typeof graphPreviewHtml === 'function') {
+        html += graphPreviewHtml(tile, sensorMeta);
+      }
       html += getTileResizeHandlesHtml(typeValue);
       // A media tile's shown artwork survives the re-render; applyMediaPreview
       // keeps it when it is still the same picture.
       const keptCover = previewKind === 'media'
         ? el.querySelector(':scope > .media-preview-cover:not([hidden])') : null;
       el.innerHTML = html;
+      el.classList.toggle('graph-tile', previewKind === 'graph');
       if (keptCover) el.appendChild(keptCover);
       if (previewKind === 'weather') {
         applyWeatherPreview(el, applyWeatherSensorOverrides(parseWeatherPreviewPayload(

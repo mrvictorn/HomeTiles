@@ -80,6 +80,8 @@ const char* listOfType(TileType type) {
 // holds cameras only, its "images" list both.
 const char* listOfTile(TileType type, const char* entity) {
   if (type == TILE_CAMERA && entity && strncmp(entity, "image.", 6) == 0) return "images";
+  // Graph series are sensors; the first one is also Tile::sensor_entity.
+  if (type == TILE_GRAPH) return "sensors";
   // A Scene tile declares the scene, script or button id it stores; an alias
   // is a Bridge release already (sceneTarget).
   if (type == TILE_SCENE && !(entity && sceneTargetIsEntityId(String(entity)))) return nullptr;
@@ -202,6 +204,11 @@ entity_declaration::Declaration collectDeclaration() {
     declaration.add(listOfSource(source.c_str()), source.c_str());
     addEntityLines(declaration, weatherSensorsRecord(tile).c_str());
     if (tile.type == TILE_CAMERA) addCameraEntries(declaration, tile.flow_entities.c_str());
+    else if (tile.type == TILE_GRAPH) {
+      char entities[graph_series::kMaxRecord];
+      graph_series::entity_lines(tile.flow_entities.c_str(), entities, sizeof(entities));
+      addEntityLines(declaration, entities);
+    }
   }
   // The screensaver picture the Bridge sends (docs-dev/images.md).
   const ScreensaverConfigData& screensaver_config = screensaverConfig.get();

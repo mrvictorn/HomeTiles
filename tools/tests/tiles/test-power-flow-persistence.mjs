@@ -33,6 +33,7 @@ assert(fn('gridSidecarsMatchStored').includes('readFlowEntitiesSd(folder_id, ind
 const slots = fn('TileConfig::loadFolderGridEntitiesOnly');
 assert(slots.includes('out[i].extra_entities = flow.flow_entities;'));
 assert(slots.includes('tileKeepsFlowEntities(full.tiles[i].type) ? full.tiles[i].flow_entities : sensors'));
+assert(slots.includes('graph_series::entity_lines'));
 assert(fn('sidecarTextsFor').includes('g_flow_entity_sidecar_texts'));
 assert(fn('ensureSidecarIndexBuilt').includes('scanSidecarDir(kFlowEntityPathDir, g_flow_entity_sidecar_keys);'));
 assert(fnIn(header, 'tileContentEquals').includes('a.flow_entities == b.flow_entities'));
@@ -40,7 +41,8 @@ assert(fnIn(header, 'tileTransparent').includes('powerFlowOption(tile, kFlowNoCa
 const handler = fs.readFileSync(path.join(root, 'src/web/server/handlers/web_admin_tiles.cpp'), 'utf8');
 assert(handler.includes('normalizeFlowEntities(tile);'), 'the save handler normalizes the record');
 assert(handler.includes('out += ",\\"flow_entities\\":\\"";'), 'GET /api/tiles returns the record');
-assert(handler.includes('if (tileKeepsFlowEntities(tile.type) && tile.flow_entities.length()) entity += "|" + tile.flow_entities;'),
+assert(handler.includes('if (tileKeepsFlowEntities(tile.type) && tile.flow_entities.length()) entity += "|" + tile.flow_entities;') ||
+  handler.includes('} else if (tileKeepsFlowEntities(tile.type) && tile.flow_entities.length()) {'),
   'a changed node reloads the routes');
 
 const compiler = [process.env.CXX, 'clang++', 'g++'].filter(Boolean)
@@ -78,16 +80,17 @@ struct FS {bool exists(const String&p){return files.count(p)||directories.count(
  return {p,{},0,files.count(p)>0,false};
  }} filesystem;
 FS& storageFS(){return filesystem;}bool storageReady(){return ready;}
-constexpr size_t TILES_PER_GRID=4;enum TileType{TILE_EMPTY=0,TILE_SENSOR=1,TILE_WEATHER=12,TILE_CAMERA=18,TILE_POWER_FLOW=28,TILE_VACUUM=29};
+constexpr size_t TILES_PER_GRID=4;enum TileType{TILE_EMPTY=0,TILE_SENSOR=1,TILE_WEATHER=12,TILE_CAMERA=18,TILE_POWER_FLOW=28,TILE_VACUUM=29,TILE_GRAPH=31};
 const char*kTitlePathDir="/_tile_titles",*kImagePathDir="/_tile_images",*kEntityPathDir="/_tile_entities",*kIconColorPathDir="/_tile_icon_colors",*kWeatherSensorPathDir="/_tile_weather_sensors",*kFlowEntityPathDir="/_tile_flow_entities",*kTileOptionPathDir="/_tile_options";
 bool g_sidecar_index_built=false;std::vector<uint32_t> g_title_sidecar_keys,g_image_sidecar_keys,g_entity_sidecar_keys,g_icon_color_sidecar_keys,g_weather_sensor_sidecar_keys,g_flow_entity_sidecar_keys,g_tile_option_sidecar_keys;
 using PsString=std::string;struct SidecarText{uint32_t key;PsString text;};using SidecarTexts=std::vector<SidecarText>;
 SidecarTexts g_image_sidecar_texts,g_entity_sidecar_texts,g_title_sidecar_texts,g_icon_color_sidecar_texts,g_weather_sensor_sidecar_texts,g_flow_entity_sidecar_texts,g_tile_option_sidecar_texts;
 struct SidecarTextsGuard{SidecarTextsGuard(){}~SidecarTextsGuard(){}};
-struct Tile {TileType type=TILE_EMPTY;uint8_t key_code=0;String flow_entities;};
+struct Tile {TileType type=TILE_EMPTY;uint8_t key_code=0;String flow_entities;String sensor_entity;};
 struct TileGridConfig{Tile tiles[TILES_PER_GRID];};
 static constexpr size_t kWeatherSensorEntityMax = 128;
 #include "${path.join(root, 'src/types/camera/camera_entries.h').replaceAll('\\', '/')}"
+#include "${path.join(root, 'src/types/graph/graph_series.h').replaceAll('\\', '/')}"
 ` + fnIn(header, 'normalizeWeatherSensorEntity') +
   '\nstatic constexpr size_t kFlowEntityLinesMax = 12;\n' +
   ['tileKeepsFlowEntities', 'normalizeFlowEntities', 'flowEntityAt'].map(name => fnIn(header, name)).join('\n') +

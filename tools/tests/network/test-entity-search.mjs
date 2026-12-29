@@ -70,7 +70,8 @@ assert.match(tileEntities, /declaration\.add\("calendars", id\.c_str\(\)\);/);
 // A Camera tile showing an image entity's picture (types/camera/picture.h):
 // the Bridge's cameras list holds cameras only.
 // A Scene tile declares its scene, script or button id, never an alias.
-assert.match(search, /const char\* listOfTile\(TileType type, const char\* entity\) \{\s*if \(type == TILE_CAMERA && entity && strncmp\(entity, "image\.", 6\) == 0\) return "images";[\s\S]{0,200}?if \(type == TILE_SCENE && !\(entity && sceneTargetIsEntityId\(String\(entity\)\)\)\) return nullptr;\s*return listOfType\(type\);/);
+assert.match(search, /const char\* listOfTile\(TileType type, const char\* entity\) \{\s*if \(type == TILE_CAMERA && entity && strncmp\(entity, "image\.", 6\) == 0\) return "images";[\s\S]{0,400}?if \(type == TILE_SCENE && !\(entity && sceneTargetIsEntityId\(String\(entity\)\)\)\) return nullptr;\s*return listOfType\(type\);/);
+assert.match(search, /if \(type == TILE_GRAPH\) return "sensors";/);
 assert.match(collect, /declaration\.add\(listOfSource\(slots\[i\]\.rule_entity\), slots\[i\]\.rule_entity\);/,
   'icon color sources too');
 assert.match(collect, /screensaverConfig\.tileGrid\(\)[\s\S]*declaration\.add\(listOfTile\(tile\.type, tile\.sensor_entity\.c_str\(\)\), tile\.sensor_entity\.c_str\(\)\);[\s\S]*tileIconSourceEntity\(tile\.type, tile\.icon_colors\)/,

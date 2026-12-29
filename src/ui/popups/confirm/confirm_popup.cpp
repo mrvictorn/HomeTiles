@@ -4,6 +4,7 @@
 #include "src/core/i18n/i18n.h"
 #include "src/tiles/icons/mdi_icons.h"
 #include "src/ui/popups/calendar/calendar_popup.h"
+#include "src/ui/popups/graph/graph_popup.h"
 #include "src/ui/popups/camera/camera_popup.h"
 #include "src/ui/popups/climate/climate_popup.h"
 #include "src/ui/popups/cover/cover_popup.h"
@@ -177,6 +178,7 @@ void hide_peer_popups() {
   hide_device_popup();
   hide_vacuum_popup();
   hide_calendar_popup();
+  hide_graph_popup();
 }
 
 }  // namespace

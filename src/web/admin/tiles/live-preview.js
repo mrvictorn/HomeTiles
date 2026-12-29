@@ -404,11 +404,26 @@
 
     if (previewKind === 'switch') html += switchPreviewExtraHtml(switchStyle, halfHeight);
     if (previewKind === 'timer_tile') html += timerPreviewHtml(title, timerSeconds, tileId + '-title');
+    if (previewKind === 'graph' && typeof graphPreviewHtml === 'function') {
+      html += graphPreviewHtml({
+        graph_entities: typeof graphRecordFromInputs === 'function' ? graphRecordFromInputs(tab) : '',
+        graph_entity_1: document.getElementById(prefix + '_graph_entity_1')?.value || '',
+        graph_entity_2: document.getElementById(prefix + '_graph_entity_2')?.value || '',
+        graph_entity_3: document.getElementById(prefix + '_graph_entity_3')?.value || '',
+        graph_label_1: document.getElementById(prefix + '_graph_label_1')?.value || '',
+        graph_label_2: document.getElementById(prefix + '_graph_label_2')?.value || '',
+        graph_label_3: document.getElementById(prefix + '_graph_label_3')?.value || '',
+        graph_color_1: document.getElementById(prefix + '_graph_color_1')?.value || '',
+        graph_color_2: document.getElementById(prefix + '_graph_color_2')?.value || '',
+        graph_color_3: document.getElementById(prefix + '_graph_color_3')?.value || ''
+      }, sensorMetaCache);
+    }
 
     html += getTileResizeHandlesHtml(type);
     // A title or icon moves the clock down (clock/renderer.cpp).
     if (type === '9') tileElem.classList.toggle('clock-has-header', !!(displayTitle || iconName));
     tileElem.innerHTML = html;
+    tileElem.classList.toggle('graph-tile', previewKind === 'graph');
     if (previewKind === 'weather') {
       const iconRecord = typeof collectIconColorRecord === 'function' ? collectIconColorRecord(prefix) : '';
       applyWeatherPreview(tileElem, applyWeatherSensorOverrides(parseWeatherPreviewPayload(

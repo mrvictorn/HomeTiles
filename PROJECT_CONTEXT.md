@@ -21,7 +21,7 @@ Last reviewed: 2026-12-18
 
 ## Active work
 
-- Tile confirm/text size: `/_tile_options` sidecar; NVS `tile_text_sz`. V7 unchanged. HW pending.
+- Graph tile 31: 1x1 values only; popup 0-based. HW pending.
 - Vacuum tile 29 (#50, `src/types/vacuum/`), Bridge level 6; V2 HW ok, others pending.
 - #166 JC1060F570C (ESP32-S31, leuwenn): `build.flash_size=16MB`; installer chip 32.
 - Camera tile (v0.9.8, `camera_entries.h`): one source, entries in `/_tile_flow_entities`, 7th field popup button (#178); Bridge makes `camera.ht_*`. Head: circle + card-color pill. "Zuletzt gewählt" RAM.

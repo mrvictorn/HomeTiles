@@ -4375,3 +4375,8 @@ select.setup-from:hover { background-color:#333333; }
   .audio-field > .audio-field-label { flex:1 1 100%; }
 }
 #notifyRulesSection.is-off .msg-list { opacity:0.45; }
+.tile.graph-tile .graph-tile-legend { display:flex; flex-direction:column; gap:1px; margin-top:22px; padding:0 6px; }
+.tile.graph-tile .graph-tile-series { font-size:11px; line-height:13px; white-space:nowrap; overflow:hidden; }
+.tile.graph-tile .graph-tile-chart { display:block; width:100%; height:42%; margin-top:2px; }
+.tile.graph-tile[data-span-w="2"] .graph-tile-legend,
+.tile.graph-tile[style*="span 2"] .graph-tile-legend { flex-direction:row; justify-content:space-between; }

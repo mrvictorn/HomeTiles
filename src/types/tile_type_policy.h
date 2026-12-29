@@ -26,7 +26,8 @@ static constexpr bool entityTileStoresSensorEntity(TileType type) {
          type == TILE_ENERGY || type == TILE_MEDIA || type == TILE_CLIMATE ||
          type == TILE_CAMERA || type == TILE_COVER || type == TILE_SCENE ||
          tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR ||
-         tileTypeIsDeviceControl(type) || tileTypeIsCalendar(type);
+         tileTypeIsDeviceControl(type) || tileTypeIsCalendar(type) ||
+         type == TILE_GRAPH;
 }
 
 static constexpr bool tileTypeUsesCachedEntityState(TileType type) {
@@ -39,7 +40,8 @@ static constexpr bool tileTypeStoresPopupMode(TileType type) {
   return type == TILE_SENSOR || type == TILE_WEATHER || type == TILE_ENERGY ||
          type == TILE_SWITCH || type == TILE_CLIMATE || type == TILE_COVER ||
          tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR ||
-         tileTypeIsDeviceControl(type) || tileTypeIsCalendar(type);
+         tileTypeIsDeviceControl(type) || tileTypeIsCalendar(type) ||
+         type == TILE_GRAPH;
 }
 
 // Switch preserves its legacy popup choice in key_code instead.
@@ -47,7 +49,8 @@ static constexpr bool tileTypeStoresPopupModeDirectly(TileType type) {
   return type == TILE_SENSOR || type == TILE_WEATHER || type == TILE_ENERGY ||
          type == TILE_CLIMATE || type == TILE_COVER ||
          tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR ||
-         tileTypeIsDeviceControl(type) || tileTypeIsCalendar(type);
+         tileTypeIsDeviceControl(type) || tileTypeIsCalendar(type) ||
+         type == TILE_GRAPH;
 }
 
 // Preserve the existing edit-triggered reload policy, including its Energy
@@ -56,7 +59,7 @@ static constexpr bool tileTypeHasDynamicMqttRoute(TileType type) {
   return type == TILE_SENSOR || tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR ||
          type == TILE_SWITCH || type == TILE_MEDIA || type == TILE_WEATHER ||
          type == TILE_CLIMATE || type == TILE_COVER ||
-         tileTypeIsDeviceControl(type);
+         tileTypeIsDeviceControl(type) || type == TILE_GRAPH;
 }
 
 // Weather uses a separate weather-topic subscription path.
@@ -64,13 +67,14 @@ static constexpr bool tileTypeSubscribesDynamicState(TileType type) {
   return type == TILE_SENSOR || type == TILE_ENERGY || type == TILE_SWITCH ||
          type == TILE_MEDIA || type == TILE_CLIMATE || type == TILE_COVER ||
          tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR ||
-         tileTypeIsDeviceControl(type);
+         tileTypeIsDeviceControl(type) || type == TILE_GRAPH;
 }
 
 static constexpr bool tileTypeSubscribesScreensaverState(TileType type) {
   return type == TILE_SENSOR || type == TILE_ENERGY || type == TILE_SWITCH ||
          type == TILE_MEDIA || type == TILE_COVER ||
-         tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR;
+         tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR ||
+         type == TILE_GRAPH;
 }
 
 // Keep an int argument so HTTP validation cannot wrap an invalid input to a
@@ -78,7 +82,8 @@ static constexpr bool tileTypeSubscribesScreensaverState(TileType type) {
 static constexpr bool tileTypeAllowedInScreensaver(int type) {
   return type == TILE_EMPTY || type == TILE_SENSOR || type == TILE_ENERGY ||
          type == TILE_SCENE || type == TILE_SWITCH || type == TILE_MEDIA ||
-         type == TILE_COVER || tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR;
+         type == TILE_COVER || tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR ||
+         type == TILE_GRAPH;
 }
 
 // Tiles without an entity state of their own (Scene, Folder, Back, Camera,
@@ -94,7 +99,7 @@ static constexpr bool tileTypeRulesUseOwnEntity(int type) {
   return type == TILE_SENSOR || type == TILE_SWITCH || type == TILE_WEATHER ||
          type == TILE_ENERGY || type == TILE_MEDIA || type == TILE_CLIMATE ||
          type == TILE_COVER || type == TILE_BINARY_SENSOR || tileTypeIsEditableValue(type) ||
-         tileTypeIsDeviceControl(type);
+         tileTypeIsDeviceControl(type) || type == TILE_GRAPH;
 }
 
 // Per-tile icon colors and rules (tile_icon_colors.h): every tile type with

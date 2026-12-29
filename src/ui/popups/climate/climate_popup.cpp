@@ -22,6 +22,7 @@
 #include "src/ui/popups/device/device_popup.h"
 #include "src/ui/popups/vacuum/vacuum_popup.h"
 #include "src/ui/popups/calendar/calendar_popup.h"
+#include "src/ui/popups/graph/graph_popup.h"
 #include "src/ui/popups/pin/pin_popup.h"
 
 #include <ctype.h>
@@ -2456,6 +2457,7 @@ void show_climate_popup(const ClimatePopupInit& init) {
   hide_device_popup();
   hide_vacuum_popup();
   hide_calendar_popup();
+  hide_graph_popup();
 
   if (g_climate_popup && g_climate_popup->overlay &&
       g_climate_popup->card) {

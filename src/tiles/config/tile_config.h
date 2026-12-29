@@ -15,6 +15,7 @@
 #include "src/tiles/config/tile_icon_colors.h"
 #include "src/types/tile_type_policy.h"
 #include "src/types/camera/camera_entries.h"
+#include "src/types/graph/graph_series.h"
 #include "src/types/scene/scene_target.h"
 #include "src/tiles/config/tile_options.h"
 
@@ -443,7 +444,8 @@ static constexpr size_t kFlowEntityLinesMax = 12;
 // The types that keep Tile::flow_entities. A Camera tile's record is its list
 // of entries (types/camera/camera_entries.h).
 static constexpr bool tileKeepsFlowEntities(int type) {
-  return type == TILE_POWER_FLOW || type == TILE_VACUUM || type == TILE_CAMERA;
+  return type == TILE_POWER_FLOW || type == TILE_VACUUM || type == TILE_CAMERA ||
+         type == TILE_GRAPH;
 }
 
 static inline void normalizeFlowEntities(Tile& tile) {
@@ -453,6 +455,20 @@ static inline void normalizeFlowEntities(Tile& tile) {
   }
   if (tile.type == TILE_CAMERA) {
     tile.flow_entities = camera_entries::normalize(tile.flow_entities.c_str()).c_str();
+    return;
+  }
+  if (tile.type == TILE_GRAPH) {
+    char normalized[graph_series::kMaxRecord + 8];
+    graph_series::normalize_record(tile.flow_entities.c_str(), normalized, sizeof(normalized));
+    tile.flow_entities = normalized;
+    graph_series::Series series[graph_series::kMaxSeries];
+    graph_series::parse(normalized, series, graph_series::kMaxSeries);
+    tile.sensor_entity = "";
+    for (size_t i = 0; i < graph_series::kMaxSeries; ++i) {
+      if (!series[i].entity[0]) continue;
+      tile.sensor_entity = series[i].entity;
+      break;
+    }
     return;
   }
   if (tile.type == TILE_VACUUM) {

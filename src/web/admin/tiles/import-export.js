@@ -1124,6 +1124,16 @@
     } else if (safeType === 30) {
       // The Timer's preset length in seconds (types/timer/web_handler.cpp).
       fd.append('timer_length', Number(tile.sensor_gauge_min) > 0 ? String(Math.floor(Number(tile.sensor_gauge_min))) : '0');
+    } else if (safeType === 31) {
+      fd.append('graph_entities', tile.graph_entities || tile.flow_entities || '');
+      for (let i = 1; i <= 3; ++i) {
+        fd.append('graph_entity_' + i, tile['graph_entity_' + i] || '');
+        fd.append('graph_label_' + i, tile['graph_label_' + i] || '');
+        fd.append('graph_color_' + i, tile['graph_color_' + i] || '');
+      }
+      if (tile.popup_open_mode !== undefined && tile.popup_open_mode !== null) {
+        fd.append('popup_open_mode', tile.popup_open_mode);
+      }
     } else if (safeType === 12) {
       fd.append('weather_entity', tile.sensor_entity || tile.weather_entity || '');
       fd.append('weather_temperature_sensor', tile.weather_temperature_sensor || '');

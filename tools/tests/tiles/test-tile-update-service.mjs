@@ -23,7 +23,7 @@ assert.match(sleep,
 // a wake asked for every graph again and built them up one by one); until
 // then sleep left the graphs alone.
 assert.match(sleep,
-  /process_tile_update_queues<TileUpdateBudget::DrainAll>\(\);[\s\S]*?process_tile_graph_queue\(\);\s*tile_graph_service_periodic\(\);/,
+  /process_tile_update_queues<TileUpdateBudget::DrainAll>\(\);[\s\S]*?process_tile_graph_queue\(\);\s*(?:process_graph_popup_queue\(\);\s*)?tile_graph_service_periodic\(\);/,
   'Sleep keeps the graph tiles current after draining live tile state');
 // Every loop, inside the camera gate: no idle two-second batch any more (a
 // moving Cover's steps arrive twice a second, user 2026-10-02). Graph tiles
@@ -65,6 +65,7 @@ void process_icon_source_updates() { ++icon_source_calls; }
 static unsigned power_flow_calls = 0;
 void process_power_flow_updates() { ++power_flow_calls; }
 bool power_flow_entity_changed(const char*) { return false; }
+namespace graph_tile { void process_updates() {} }
 
 struct Call { std::size_t queue; uint8_t budget; };
 static std::array<unsigned, 10> pending{};

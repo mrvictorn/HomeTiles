@@ -889,6 +889,12 @@ static const Strings kStringsDe = {
     "%s verriegeln?",
     "%s entriegeln?",
     "%s starten?",
+    "Graph",
+    "Reihe 1",
+    "Reihe 2",
+    "Reihe 3",
+    "Bezeichnung",
+    "Farbe",
 };
 
 static const Strings kStringsEn = {
@@ -1773,6 +1779,12 @@ static const Strings kStringsEn = {
     "Lock %s?",
     "Unlock %s?",
     "Start %s?",
+    "Graph",
+    "Series 1",
+    "Series 2",
+    "Series 3",
+    "Label",
+    "Color",
 };
 
 static const Strings kStringsFr = {
@@ -2657,6 +2669,12 @@ static const Strings kStringsFr = {
     "Verrouiller %s ?",
     "Déverrouiller %s ?",
     "Démarrer %s ?",
+    "Graphique",
+    "Série 1",
+    "Série 2",
+    "Série 3",
+    "Libellé",
+    "Couleur",
 };
 
 static const LocaleProfile kLocaleDe = {
@@ -3959,6 +3977,12 @@ static const Strings kStringsPl = {
     "Zablokować %s?",
     "Odblokować %s?",
     "Uruchomić %s?",
+    "Wykres",
+    "Seria 1",
+    "Seria 2",
+    "Seria 3",
+    "Etykieta",
+    "Kolor",
 };
 
 static const Strings kStringsCs = {
@@ -4813,6 +4837,12 @@ static const Strings kStringsCs = {
     "Zamknout %s?",
     "Odemknout %s?",
     "Spustit %s?",
+    "Graf",
+    "Řada 1",
+    "Řada 2",
+    "Řada 3",
+    "Popisek",
+    "Barva",
 };
 
 static const Strings kStringsEs = {
@@ -5667,6 +5697,12 @@ static const Strings kStringsEs = {
     "¿Bloquear %s?",
     "¿Desbloquear %s?",
     "¿Iniciar %s?",
+    "Gráfico",
+    "Serie 1",
+    "Serie 2",
+    "Serie 3",
+    "Etiqueta",
+    "Color",
 };
 
 static const Strings kStringsSk = {
@@ -6521,6 +6557,12 @@ static const Strings kStringsSk = {
     "Zamknúť %s?",
     "Odomknúť %s?",
     "Spustiť %s?",
+    "Graf",
+    "Rad 1",
+    "Rad 2",
+    "Rad 3",
+    "Označenie",
+    "Farba",
 };
 
 static const Strings kStringsRu = {
@@ -7404,6 +7446,12 @@ static const Strings kStringsRu = {
     "Запереть %s?",
     "Отпереть %s?",
     "Запустить %s?",
+    "График",
+    "Ряд 1",
+    "Ряд 2",
+    "Ряд 3",
+    "Подпись",
+    "Цвет",
 };
 
 static const LocaleProfile kLocalePl = {
@@ -8838,6 +8886,12 @@ static const Strings kStringsIt = {
     "Bloccare %s?",
     "Sbloccare %s?",
     "Avviare %s?",
+    "Grafico",
+    "Serie 1",
+    "Serie 2",
+    "Serie 3",
+    "Etichetta",
+    "Colore",
 };
 
 static const LocaleProfile kLocaleIt = {

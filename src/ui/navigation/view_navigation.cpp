@@ -16,6 +16,7 @@
 #include "src/ui/popups/device/device_popup.h"
 #include "src/ui/popups/vacuum/vacuum_popup.h"
 #include "src/ui/popups/calendar/calendar_popup.h"
+#include "src/ui/popups/graph/graph_popup.h"
 #include "src/ui/popups/pin/pin_popup.h"
 #include "src/ui/popups/confirm/confirm_popup.h"
 #include "src/ui/timers/timer_ui.h"
@@ -103,6 +104,7 @@ bool popupSupported(const Tile& tile) {
     case TILE_LOCK: case TILE_ALARM: case TILE_FAN: case TILE_VACUUM: return true;
     // A Camera tile can show an image entity's picture (types/camera/
     // picture.h), which has no popup yet.
+    case TILE_GRAPH: return tile.flow_entities.length() > 0 || tile.sensor_entity.length() > 0;
     case TILE_CAMERA: return !tile.sensor_entity.startsWith("image.");
     default: return false;
   }
@@ -496,6 +498,7 @@ void viewNavigationClosePopups() {
   hide_climate_popup();
   hide_cover_popup();
   hide_calendar_popup();
+  hide_graph_popup();
   hide_device_popup();
   hide_vacuum_popup();
   hide_confirm_popup();

@@ -80,6 +80,7 @@ void lv_chart_set_value_by_id(lv_obj_t* chart, lv_chart_series_t*, uint16_t id, 
 void lv_chart_set_range(lv_obj_t*, int, int32_t, int32_t) {}
 void lv_chart_refresh(lv_obj_t* chart) { ++chart->refreshes; }
 
+namespace graph_tile { void history_arrived(const char*, const char*) {} }
 constexpr int TILE_SENSOR = 1;
 constexpr int TILES_PER_GRID = 2;
 struct Tile { int type = 0; uint8_t sensor_display_mode = 0; String sensor_entity; };

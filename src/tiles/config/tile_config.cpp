@@ -3109,7 +3109,13 @@ bool TileConfig::loadFolderGridEntitiesOnly(uint16_t folder_id, TileEntitySlot* 
       out[i].sensor_entity = full.tiles[i].sensor_entity;
       out[i].rule_entity = tileIconSourceEntity(full.tiles[i].type, full.tiles[i].icon_colors);
       const String sensors = weatherSensorsRecord(full.tiles[i]);
-      out[i].extra_entities = tileKeepsFlowEntities(full.tiles[i].type) ? full.tiles[i].flow_entities : sensors;
+      if (full.tiles[i].type == TILE_GRAPH) {
+        char entities[graph_series::kMaxRecord];
+        graph_series::entity_lines(full.tiles[i].flow_entities.c_str(), entities, sizeof(entities));
+        out[i].extra_entities = entities;
+      } else {
+        out[i].extra_entities = tileKeepsFlowEntities(full.tiles[i].type) ? full.tiles[i].flow_entities : sensors;
+      }
     }
     return true;
   }
@@ -3157,7 +3163,13 @@ bool TileConfig::loadFolderGridEntitiesOnly(uint16_t folder_id, TileEntitySlot* 
     flow.type = out[i].type;
     if (!readFlowEntitiesSd(folder_id, i, flow.flow_entities)) continue;
     normalizeFlowEntities(flow);
-    out[i].extra_entities = flow.flow_entities;
+    if (flow.type == TILE_GRAPH) {
+      char entities[graph_series::kMaxRecord];
+      graph_series::entity_lines(flow.flow_entities.c_str(), entities, sizeof(entities));
+      out[i].extra_entities = entities;
+    } else {
+      out[i].extra_entities = flow.flow_entities;
+    }
   }
   uint32_t sidecar_ms = millis() - t_sidecar0;
   if (read_ms + unpack_ms + sidecar_ms >= 5) {

@@ -55,7 +55,7 @@ if (/tileTypeIsEditableValue\(type\)/.test(stores)) ['TILE_NUMBER', 'TILE_SELECT
 if (/tileTypeIsDeviceControl\(type\)/.test(stores)) ['TILE_LOCK', 'TILE_ALARM', 'TILE_FAN'].forEach((t) => storing.add(t));
 const listed = new Set(tileLists.values());
 for (const type of storing) {
-  if (type === 'TILE_ENERGY') continue;
+  if (type === 'TILE_ENERGY' || type === 'TILE_GRAPH') continue;
   assert.ok(listed.has(type), `${type} stores an entity and has a picker list`);
 }
 assert.ok(storing.has('TILE_SCENE'), 'the Scene tile keeps its entity id like every entity tile');

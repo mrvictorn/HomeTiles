@@ -30,6 +30,7 @@
 #include "src/ui/shared/ui_theme.h"
 #include "src/ui/shared/theme_schedule.h"
 #include "src/ui/popups/sensor/sensor_popup.h"
+#include "src/ui/popups/graph/graph_popup.h"
 #include "src/ui/popups/popup_first_frame.h"
 #include "src/ui/popups/popup_open.h"
 #include "src/ui/popups/popup_shell.h"
@@ -1498,6 +1499,7 @@ void loop() {
       // after a wake every graph was asked for again and built up one by one,
       // because the round had stood still and came "far too late").
       process_tile_graph_queue();
+      process_graph_popup_queue();
       tile_graph_service_periodic();
       // Keep clock, Wi-Fi and power labels current during sleep. Servicing them
       // only in the active loop left the clock stale until wake. These inexpensive
@@ -1587,6 +1589,7 @@ void loop() {
   // it closes so weather parsing and graph construction do not interrupt frames.
   if (!camera_popup_busy && !PopupFirstFrame::any_pending()) {
     process_sensor_popup_queue();
+    process_graph_popup_queue();
     if (!PopupFirstFrame::any_pending()) {
       process_weather_popup_queue();
       process_energy_response_queue();

@@ -174,6 +174,17 @@
       const seconds = Number(snapshot.timer_length);
       tile.sensor_gauge_min = Number.isFinite(seconds) && seconds > 0 ? Math.min(Math.floor(seconds), 24 * 3600) : 0;
     }
+    if (Number(tile.type) === 31 && snapshot) {
+      if (Object.prototype.hasOwnProperty.call(snapshot, 'graph_entities')) {
+        tile.graph_entities = snapshot.graph_entities || '';
+        tile.flow_entities = tile.graph_entities;
+      }
+      for (let i = 1; i <= 3; ++i) {
+        for (const key of ['graph_entity_', 'graph_label_', 'graph_color_']) {
+          if (Object.prototype.hasOwnProperty.call(snapshot, key + i)) tile[key + i] = snapshot[key + i] || '';
+        }
+      }
+    }
     if (snapshot && (Object.prototype.hasOwnProperty.call(snapshot, 'clock_show_time') || Object.prototype.hasOwnProperty.call(snapshot, 'clock_show_date'))) {
       let flags = 0;
       if (String(snapshot.clock_show_time || '0') === '1') flags |= 1;

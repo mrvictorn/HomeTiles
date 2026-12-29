@@ -23,6 +23,8 @@
 #include "src/types/binary_sensor/renderer.h"
 #include "src/types/energy/energy_data.h"
 #include "src/types/power_flow/flow_updates.h"
+#include "src/types/graph/renderer.h"
+#include "src/ui/popups/graph/graph_popup.h"
 #include "src/types/power_flow/renderer.h"
 #include "src/types/media/artwork_payload.h"
 #include "src/web/server/web_admin.h"
@@ -3102,6 +3104,9 @@ void tiles_update_sensor_by_entity(GridType grid_type, const char* entity_id, co
   if (grid_type == GridType::TAB0 && power_flow_entity_changed(entity_id)) {
     const String unit = haBridgeConfig.findSensorUnit(entity_id);
     queue_sensor_popup_value(entity_id, value, unit.length() ? unit.c_str() : nullptr);
+  }
+  if (graph_tile::entity_changed(entity_id)) {
+    graph_popup_follow_value(entity_id);
   }
   // Previously, returning immediately during sleep cached only the latest
   // state and left UI queues empty. Waking then required a special

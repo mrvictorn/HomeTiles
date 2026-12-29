@@ -50,9 +50,9 @@ String operator+(const String& a,const char* b){return String(std::string(a)+b);
 String operator+(const char* a,const String& b){return String(a+std::string(b));}
 enum TileType { TILE_EMPTY, TILE_NUMBER, TILE_SELECT, TILE_DATETIME, TILE_SENSOR, TILE_BINARY_SENSOR, TILE_SWITCH,
   TILE_WEATHER, TILE_ENERGY, TILE_MEDIA, TILE_CLIMATE, TILE_COVER, TILE_CAMERA, TILE_SCENE,
-  TILE_LOCK, TILE_ALARM, TILE_FAN, TILE_CALENDAR, TILE_VACUUM };
+  TILE_LOCK, TILE_ALARM, TILE_FAN, TILE_CALENDAR, TILE_VACUUM, TILE_GRAPH };
 constexpr size_t TILES_PER_GRID = 6;
-struct Tile { TileType type = TILE_EMPTY; uint16_t view_id = 0; String sensor_entity; int popup = 0; };
+struct Tile { TileType type = TILE_EMPTY; uint16_t view_id = 0; String sensor_entity; String flow_entities; int popup = 0; };
 struct TileGridConfig { Tile tiles[TILES_PER_GRID]; };
 struct FolderEntry { uint16_t id, parent_id; const char* name; const char* icon_name; bool pin; };
 struct TileConfig {
@@ -131,6 +131,7 @@ void hide_cover_popup(){card.hidden=true;}
 void hide_device_popup(){card.hidden=true;}
 void hide_calendar_popup(){card.hidden=true;}
 void hide_vacuum_popup(){card.hidden=true;}
+void hide_graph_popup(){card.hidden=true;}
 void hide_confirm_popup(){}
 namespace timer_ui { void hide_popup(){} }
 void viewNavigationSource(lv_obj_t*);

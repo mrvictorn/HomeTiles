@@ -1118,6 +1118,13 @@ struct Strings {
   const char* confirm_lock_fmt;
   const char* confirm_unlock_fmt;
   const char* confirm_start_fmt;
+  // Graph tile (types/graph): type name, three series slots, label and colour.
+  const char* tile_type_graph;
+  const char* graph_series_1;
+  const char* graph_series_2;
+  const char* graph_series_3;
+  const char* graph_label;
+  const char* graph_color;
 };
 
 // Locale-specific display rules and short runtime strings shared by

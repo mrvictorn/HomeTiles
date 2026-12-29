@@ -379,6 +379,20 @@
         updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
       });
     }
+    // Graph tile series: entity, label and colour (types/graph/admin.js).
+    for (let i = 1; i <= 3; ++i) {
+      for (const field of ['_graph_entity_' + i, '_graph_label_' + i, '_graph_color_' + i]) {
+        const eventName = field.indexOf('_graph_label_') === 0 ? 'input' : 'change';
+        bindLive(document.getElementById(prefix + field), eventName, 'graph' + field, () => {
+          updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
+        });
+        if (eventName !== 'input') {
+          bindLive(document.getElementById(prefix + field), 'input', 'graph' + field + 'Input', () => {
+            updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
+          });
+        }
+      }
+    }
     bindLive(energyUnitInput, 'input', 'energyUnit', () => { updateEnergyValuePreview(tab); updateDraft(tab); scheduleAutoSave(tab); });
     bindLive(energyDecimalsInput, 'input', 'energyDecimals', () => { updateEnergyValuePreview(tab); updateDraft(tab); scheduleAutoSave(tab); });
     bindLive(energyValueFontSelect, 'change', 'energyValueFont', () => { updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab); });

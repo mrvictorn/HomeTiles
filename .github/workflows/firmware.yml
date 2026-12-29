@@ -83,6 +83,14 @@ jobs:
       - name: Verify generated WebUI assets
         run: node tools/generate-web-assets.mjs --check
 
+      - name: Install LVGL for host render tests
+        run: |
+          mkdir -p "$HOME/Arduino/libraries"
+          curl -fsSL -o /tmp/lvgl-9.6.0.zip https://github.com/lvgl/lvgl/archive/refs/tags/v9.6.0.zip
+          unzip -q /tmp/lvgl-9.6.0.zip -d /tmp
+          rm -rf "$HOME/Arduino/libraries/lvgl"
+          mv /tmp/lvgl-9.6.0 "$HOME/Arduino/libraries/lvgl"
+
       - name: Run the source and browser test suite
         run: node tools/run-tests.mjs
 

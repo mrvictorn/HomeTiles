@@ -15,7 +15,7 @@ const persistedIds = [
   'EMPTY', 'SENSOR', 'SCENE', 'KEY', 'FOLDER', 'SWITCH', 'IMAGE', 'SETTINGS',
   'BACK', 'CLOCK', 'TEXT', 'COUNTER', 'WEATHER', 'RADAR', 'ENERGY', 'MEDIA',
   'PIXELANIM', 'CLIMATE', 'CAMERA', 'COVER', 'BINARY_SENSOR', 'NUMBER', 'SELECT', 'DATETIME',
-  'LOCK', 'ALARM', 'FAN', 'CALENDAR', 'POWER_FLOW',
+  'LOCK', 'ALARM', 'FAN', 'CALENDAR', 'POWER_FLOW', 'VACUUM', 'TIMER', 'GRAPH',
 ];
 // These expected sets characterize the pre-refactor consumers independently.
 const policies = [
@@ -23,14 +23,14 @@ const policies = [
   // Lock, Alarm panel, Fan (24-26) and Vacuum (29) store their entity and popup gesture
   // like the Cover and read their own detail state (not the cached payload).
   // The Scene tile (2) stores the scene, script or button id it runs.
-  ['entityTileStoresSensorEntity', [1, 2, 5, 12, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29]],
+  ['entityTileStoresSensorEntity', [1, 2, 5, 12, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 31]],
   ['tileTypeUsesCachedEntityState', [1, 5, 12, 14, 15, 17, 19, 20, 21, 22, 23]],
-  ['tileTypeStoresPopupMode', [1, 5, 12, 14, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29]],
-  ['tileTypeStoresPopupModeDirectly', [1, 12, 14, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29]],
-  ['tileTypeHasDynamicMqttRoute', [1, 5, 12, 15, 17, 19, 20, 21, 22, 23, 24, 25, 26, 29]],
-  ['tileTypeSubscribesDynamicState', [1, 5, 14, 15, 17, 19, 20, 21, 22, 23, 24, 25, 26, 29]],
-  ['tileTypeSubscribesScreensaverState', [1, 5, 14, 15, 19, 20, 21, 22, 23]],
-  ['tileTypeAllowedInScreensaver', [0, 1, 2, 5, 14, 15, 19, 20, 21, 22, 23]],
+  ['tileTypeStoresPopupMode', [1, 5, 12, 14, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 31]],
+  ['tileTypeStoresPopupModeDirectly', [1, 12, 14, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 31]],
+  ['tileTypeHasDynamicMqttRoute', [1, 5, 12, 15, 17, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31]],
+  ['tileTypeSubscribesDynamicState', [1, 5, 14, 15, 17, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31]],
+  ['tileTypeSubscribesScreensaverState', [1, 5, 14, 15, 19, 20, 21, 22, 23, 31]],
+  ['tileTypeAllowedInScreensaver', [0, 1, 2, 5, 14, 15, 19, 20, 21, 22, 23, 31]],
   ['tileTypeRefreshesEntityIcon', [1, 2, 5, 14, 15, 17, 19, 20, 21, 22, 23]],
 ];
 

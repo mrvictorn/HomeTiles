@@ -72,7 +72,8 @@ assert.ok(renderer.includes('constexpr uint32_t kTileGraphRefreshMs = 5UL * 60UL
   'graph tile: asks again after connecting and every five minutes, queue for several answers');
 assert.ok(read('src/types/sensor/renderer.cpp').includes('if (graph_enabled && tile.sensor_entity.length()) tile_graph_request_soon();'),
   'a new graph tile asks through the service, not every graph of a page at once');
-assert.ok(read('HomeTiles.ino').includes('    process_tile_graph_queue();\n    tile_graph_service_periodic();'),
+assert.ok(read('HomeTiles.ino').includes('    process_tile_graph_queue();\n    process_graph_popup_queue();\n    tile_graph_service_periodic();') ||
+  read('HomeTiles.ino').includes('    process_tile_graph_queue();\n    tile_graph_service_periodic();'),
   'the main loop runs the graph tile service');
 // With the display asleep the round goes on: a wake asked for every graph
 // again and built them up one by one (user 2026-12-16, Tab5 log).
@@ -80,7 +81,7 @@ assert.ok(read('HomeTiles.ino').includes('    process_tile_graph_queue();\n    t
   const ino = read('HomeTiles.ino');
   const asleep = ino.slice(ino.indexOf('loop_stall::enter(loop_stall::Step::SleepTiles);'),
     ino.indexOf('loop_stall::enter(loop_stall::Step::SleepTouch);'));
-  assert.match(asleep, /process_tile_update_queues<TileUpdateBudget::DrainAll>\(\);[\s\S]*process_tile_graph_queue\(\);\s*tile_graph_service_periodic\(\);/,
+  assert.match(asleep, /process_tile_update_queues<TileUpdateBudget::DrainAll>\(\);[\s\S]*process_tile_graph_queue\(\);\s*(?:process_graph_popup_queue\(\);\s*)?tile_graph_service_periodic\(\);/,
     'the sleep loop runs the graph tile service too');
 }
 
